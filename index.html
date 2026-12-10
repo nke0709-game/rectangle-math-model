@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>안녕! 곱셈·나눗셈 사각형 모델 & 수모형</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 전체 화면 및 터치 선택 방지 설정 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #eef5fc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* 아이패드 가로(Landscape) 화면에서 한 화면에 넉넉히 들어오도록 고정 */
+    @media (orientation: landscape) and (min-width: 768px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* 파란색 사각형 모델 보드 프레임 */
+    .board-frame {
+      background: linear-gradient(145deg, #1e7ae0, #1356a8);
+      box-shadow:
+        0 12px 26px -6px rgba(19, 86, 168, 0.38),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        inset 0 -4px 8px rgba(8, 38, 80, 0.45);
+      border-radius: 22px;
+    }
+
+    /* 수모형 교구 미니 아이콘 스타일 */
+    .block-100 {
+      background: linear-gradient(135deg, #ff7e3e 0%, #ea5115 100%);
+      border: 1.5px solid #b83306;
+      background-image:
+        linear-gradient(to right, rgba(184, 51, 6, 0.34) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(184, 51, 6, 0.34) 1px, transparent 1px),
+        linear-gradient(135deg, #ff7e3e 0%, #ea5115 100%);
+      border-radius: 4px;
+    }
+
+    .block-10h {
+      background: linear-gradient(180deg, #3b9eff 0%, #1570d6 100%);
+      border: 1.5px solid #0c4d9c;
+      background-image:
+        linear-gradient(to right, rgba(12, 77, 156, 0.4) 1px, transparent 1px),
+        linear-gradient(180deg, #3b9eff 0%, #1570d6 100%);
+      border-radius: 3px;
+    }
+
+    .block-10v {
+      background: linear-gradient(90deg, #3b9eff 0%, #1570d6 100%);
+      border: 1.5px solid #0c4d9c;
+      background-image:
+        linear-gradient(to bottom, rgba(12, 77, 156, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, #3b9eff 0%, #1570d6 100%);
+      border-radius: 3px;
+    }
+
+    .block-1 {
+      background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
+      border: 1.5px solid #9a5b06;
+      border-radius: 3px;
+    }
+
+    canvas#modelCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    @keyframes celebrateBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .animate-celebrate {
+      animation: celebrateBounce 0.55s ease-in-out 2;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-dvh md:h-dvh w-full">
+
+  <!-- 상단 내비게이션 헤더 -->
+  <header class="h-12 bg-white border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-base shadow-2xs">
+          ×÷
+        </div>
+        <h1 class="text-sm lg:text-base font-black text-slate-800 tracking-tight whitespace-nowrap">
+          안녕! <span class="hidden lg:inline">곱셈·나눗셈 </span><span class="text-blue-600">사각형 모델</span>
+          <span class="hidden sm:inline-block ml-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">iPad</span>
+        </h1>
+      </div>
+
+      <!-- 학습자 전환 버튼 -->
+      <div class="flex bg-slate-100 p-0.5 rounded-xl items-center gap-0.5 border border-slate-200 shrink-0">
+        <button id="btnUserYohan" onclick="switchLearner('yohan')"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs whitespace-nowrap">
+          👦 요한
+        </button>
+        <button id="btnUserYuna" onclick="switchLearner('yuna')"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/70 whitespace-nowrap">
+          👧 유나
+        </button>
+      </div>
+    </div>
+
+    <!-- 단계 및 자유 탐구 탭 -->
+    <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar">
+      <button id="tabStep1" onclick="setMode('step1')"
+        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap">
+        STEP 1 · 기초 개념
+      </button>
+      <button id="tabStep2" onclick="setMode('step2')"
+        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 2 · 4분면 모델
+      </button>
+      <button id="tabStep3" onclick="setMode('step3')"
+        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 3 · 나눗셈 원리
+      </button>
+      <button id="tabSandbox" onclick="setMode('sandbox')"
+        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        ✏️ 자유 탐구
+      </button>
+    </nav>
+
+    <!-- 우측 툴 버튼 -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="downloadStandaloneHtml()" title="HTML 파일로 저장"
+        class="px-2.5 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1 transition-all whitespace-nowrap">
+        <span>💾<span class="hidden lg:inline"> 저장</span></span>
+      </button>
+      <button id="btnSound" onclick="toggleSound()" title="효과음 켜기/끄기"
+        class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 border border-slate-200 transition-all">
+        <span id="soundIcon" class="text-sm">🔊</span>
+      </button>
+      <button onclick="openGuideModal()"
+        class="px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center gap-1 transition-all whitespace-nowrap">
+        <span>💡<span class="hidden sm:inline"> 사용법</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 작업 공간 -->
+  <main class="flex-1 flex flex-col md:flex-row items-stretch p-2 sm:p-2.5 gap-2.5 max-w-[1600px] w-full mx-auto min-h-0 overflow-y-auto md:overflow-hidden">
+
+    <!-- 좌측 캔버스 보드 영역 -->
+    <section id="boardWrapper" class="flex-1 board-frame p-2.5 sm:p-3 flex flex-col justify-between items-center relative min-w-0 min-h-0">
+      <div class="w-full flex flex-wrap items-center justify-between gap-1.5 px-1 mb-1 z-10 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span id="stepBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-extrabold whitespace-nowrap">
+            STEP 01 · 기초 개념
+          </span>
+          <div id="problemNav" class="flex items-center gap-1 bg-blue-950/35 px-1.5 py-0.5 rounded-full">
+            <button onclick="prevProblem()" class="w-6 h-6 rounded-full hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center">◀</button>
+            <span id="problemCounter" class="text-xs font-extrabold text-white px-1">1 / 4</span>
+            <button onclick="nextProblem()" class="w-6 h-6 rounded-full hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center">▶</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="divisionRemainingBadge" class="hidden bg-amber-400 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-2xs whitespace-nowrap">
+            목표 수모형: 48
+          </span>
+          <button id="btnGridExpand" onclick="toggleGridExpansion()"
+            class="hidden px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-amber-100 active:scale-95 text-blue-900 font-black text-xs shadow-2xs border border-blue-200 flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap">
+            <span>🔍 50×50 격자로 보기</span>
+          </button>
+          <span class="hidden xl:inline-block text-[11px] font-bold text-blue-100 bg-blue-950/30 px-2.5 py-0.5 rounded-full">
+            ✂️ 위·왼쪽 눈금 드래그/터치로 분할 · 수모형 드래그 이동/탭 삭제
+          </span>
+        </div>
+      </div>
+
+      <!-- 문제 수식 & 정답 입력 / 놓음 완료 위 영역 안내 버튼 -->
+      <div class="w-full px-1 mb-1 z-10 shrink-0 flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2.5 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-2xl shadow-md border-2 border-blue-200">
+          <div id="equationCardMain" class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">
+            4 × 13 = <span class="text-blue-600">?</span>
+          </div>
+          <div id="answerInputWrap" class="flex items-center gap-1.5 bg-blue-50/80 px-2 py-1 rounded-xl border border-blue-300 opacity-60 transition-all">
+            <span class="text-xs font-extrabold text-slate-600 whitespace-nowrap">정답:</span>
+            <input id="userAnswerInput" type="number" inputmode="numeric" placeholder="?" disabled
+              onkeydown="if(event.key==='Enter') checkAnswer()"
+              class="w-16 text-center font-black text-base text-blue-700 bg-white rounded-lg border border-blue-200 py-0.5 focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400" />
+          </div>
+        </div>
+
+        <!-- 놓음 완료 버튼 바로 위 영역 안내 버튼 -->
+        <div class="flex flex-col items-end gap-1 pr-1 sm:pr-3 shrink-0">
+          <button id="btnToggleGuides" onclick="toggleRegionGuides()"
+            class="px-2.5 py-1 rounded-full bg-white/95 hover:bg-indigo-50 active:scale-95 text-indigo-800 border border-indigo-200 text-[11px] font-black shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+            <span>📐 영역 안내</span>
+            <span id="guideStateText" class="text-[10px] bg-indigo-600 text-white px-1.5 rounded-full">ON</span>
+          </button>
+
+          <button id="btnCompletePlacement" onclick="completePlacement()"
+            class="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg border-2 border-white flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+            <span>✅ 놓음 완료</span>
+          </button>
+          <button id="btnCheckAnswer" onclick="checkAnswer()"
+            class="hidden px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-black text-xs sm:text-sm shadow-lg border-2 border-white flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+            <span>✅ 정답 확인하기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 반응형 캔버스 컨테이너 -->
+      <div id="canvasHost" class="w-full flex-1 min-h-[280px] flex items-center justify-center relative overflow-hidden">
+        <canvas id="modelCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 우측 집계 및 수모형 교구함 패널 -->
+    <aside class="w-full md:w-[300px] lg:w-[345px] bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between p-2.5 sm:p-3 shrink-0 overflow-y-auto no-scrollbar">
+      <div class="space-y-2.5">
+
+        <div id="sandboxControls" class="hidden bg-emerald-50/70 p-2 rounded-xl border border-emerald-200 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <button id="sbOpMul" onclick="setSandboxOp('mul')" class="flex-1 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-2xs">곱셈 모델 (×)</button>
+            <button id="sbOpDiv" onclick="setSandboxOp('div')" class="flex-1 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200">나눗셈 모델 (÷)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="flex-1">
+              <label id="sbLabelA" class="block text-[10px] font-bold text-slate-600 mb-0.5">가로 (1~50)</label>
+              <input id="sbInputA" type="number" min="1" max="50" value="4"
+                class="w-full px-2 py-1 rounded-lg border border-slate-300 font-black text-center text-sm text-slate-800 bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <span id="sbOpSymbol" class="text-base font-black text-slate-400 pt-3.5">×</span>
+            <div class="flex-1">
+              <label id="sbLabelB" class="block text-[10px] font-bold text-slate-600 mb-0.5">세로 (1~50)</label>
+              <input id="sbInputB" type="number" min="1" max="50" value="13"
+                class="w-full px-2 py-1 rounded-lg border border-slate-300 font-black text-center text-sm text-slate-800 bg-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <button onclick="applySandboxNumbers()"
+              class="mt-3.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-extrabold shadow-2xs">
+              적용
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">현재 캔버스에 놓인 수모형 개수</span>
+            <span id="totalUnitsBadge" class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+              합계: 0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-1.5 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <span class="w-2 h-2 rounded-xs bg-orange-500 inline-block"></span>
+                <span class="text-[11px] font-bold text-orange-800">백 모형</span>
+              </div>
+              <div id="count100Display" class="text-sm lg:text-base font-black text-orange-700">0개</div>
+              <div id="val100Display" class="text-[10px] font-bold text-orange-600/80">= 0</div>
+            </div>
+
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-1.5 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <span class="w-2 h-2 rounded-xs bg-blue-500 inline-block"></span>
+                <span class="text-[11px] font-bold text-blue-800">십 모형</span>
+              </div>
+              <div id="count10Display" class="text-sm lg:text-base font-black text-blue-700">0개</div>
+              <div id="val10Display" class="text-[10px] font-bold text-blue-600/80">= 0</div>
+            </div>
+
+            <div class="bg-yellow-50/80 border border-yellow-200 rounded-xl p-1.5 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <span class="w-2 h-2 rounded-xs bg-yellow-400 inline-block"></span>
+                <span class="text-[11px] font-bold text-yellow-800">일 모형</span>
+              </div>
+              <div id="count1Display" class="text-sm lg:text-base font-black text-yellow-700">0개</div>
+              <div id="val1Display" class="text-[10px] font-bold text-yellow-600/80">= 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 수모형 교구함 -->
+        <div class="bg-slate-50/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-700 flex items-center gap-1">
+              <span>🧰</span> 수모형 교구함
+            </span>
+            <button onclick="resetAllBoardAndSplits()"
+              class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-[11px] font-extrabold transition-all">
+              🗑️ 전체 지우기
+            </button>
+          </div>
+
+          <div id="topStorageTray" class="grid grid-cols-2 gap-1.5">
+            <div id="tool-100"
+                 onpointerdown="handleTrayPointerDown(event, '100')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 shadow-2xs transition-all">
+              <div class="w-7 h-7 block-100 shrink-0 pointer-events-none" style="background-size: 2.8px 2.8px;"></div>
+              <div class="pointer-events-none min-w-0">
+                <div class="text-xs font-black text-slate-800 leading-tight truncate">백 모형</div>
+                <div class="text-[10px] font-extrabold text-orange-600">100 (10×10)</div>
+              </div>
+            </div>
+
+            <div id="tool-10h"
+                 onpointerdown="handleTrayPointerDown(event, '10h')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 shadow-2xs transition-all">
+              <div class="w-8 h-2.5 block-10h shrink-0 pointer-events-none" style="background-size: 3.2px 100%;"></div>
+              <div class="pointer-events-none min-w-0">
+                <div class="text-xs font-black text-slate-800 leading-tight truncate">가로 십 모형</div>
+                <div class="text-[10px] font-extrabold text-blue-600">10 (10×1)</div>
+              </div>
+            </div>
+
+            <div id="tool-10v"
+                 onpointerdown="handleTrayPointerDown(event, '10v')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 shadow-2xs transition-all">
+              <div class="w-2.5 h-7 block-10v shrink-0 pointer-events-none" style="background-size: 100% 2.8px;"></div>
+              <div class="pointer-events-none min-w-0">
+                <div class="text-xs font-black text-slate-800 leading-tight truncate">세로 십 모형</div>
+                <div class="text-[10px] font-extrabold text-blue-600">10 (1×10)</div>
+              </div>
+            </div>
+
+            <div id="tool-1"
+                 onpointerdown="handleTrayPointerDown(event, '1')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-yellow-500 shadow-2xs transition-all">
+              <div class="w-5 h-5 block-1 shrink-0 pointer-events-none"></div>
+              <div class="pointer-events-none min-w-0">
+                <div class="text-xs font-black text-slate-800 leading-tight truncate">일 모형</div>
+                <div class="text-[10px] font-extrabold text-yellow-600">1 (1×1)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-2 mt-2 border-t border-slate-100 space-y-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="clearSplits()"
+            class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-rose-200 transition-all">
+            <span>✂️ 분할선 지우기</span>
+          </button>
+          <button onclick="resetBoard()"
+            class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-all">
+            <span>🔄 수모형 비우기</span>
+          </button>
+        </div>
+
+        <button onclick="autoFillOneStep()"
+          class="w-full py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs transition-all">
+          <span>✨ 힌트 (분할선/수모형 1단계 도움)</span>
+        </button>
+
+        <button id="btnNextProblem" onclick="nextProblem()"
+          class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs shadow-xs transition-all">
+          🎉 다음 문제로 넘어가기 ▶
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 사용법 모달 -->
+  <div id="guideModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
+          <span>📘</span> 캔버스 사각형 모델 & 수모형 사용법
+        </h2>
+        <button onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100">
+          <strong class="text-rose-800">1. 캔버스 눈금 분할선:</strong><br/>
+          위쪽과 왼쪽 눈금 바를 터치하거나 드래그하면 빨간 점선 분할선이 그려지고, 핸들을 드래그해 옮기거나 탭해 지울 수 있습니다.
+        </div>
+        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-100">
+          <strong class="text-blue-800">2. 수모형 배치·이동·삭제:</strong><br/>
+          오른쪽 교구함에서 수모형을 캔버스로 끌어놓거나 클릭/터치해 배치하세요. 이미 놓인 수모형은 드래그해 옮기거나 탭해 지울 수 있습니다.
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+          <strong class="text-emerald-800">3. 놓음 완료 & 정답 확인:</strong><br/>
+          <strong>✅ 놓음 완료</strong>를 누르면 각 영역의 곱셈식 배지가 표시되며, <strong>✅ 정답 확인하기</strong>로 풀이 결과를 점검합니다.
+        </div>
+      </div>
+      <button onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-black text-sm hover:bg-blue-700">
+        확인했어요!
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toastBox" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 transition-opacity duration-200 z-50">
+    알림 메시지
+  </div>
+
+  <script>
+    const BASE_GRID_SIZE = 20;
+    const MAX_ALLOWED_GRID_SIZE = 60;
+    let currentGridSize = BASE_GRID_SIZE;
+
+    const CURRICULUM = {
+      yohan: {
+        step1: [
+          { op: 'mul', a: 4, b: 13, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 6, b: 14, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 3, b: 17, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 5, b: 16, label: 'STEP 1 · 한 자릿수 × 두 자릿수' }
+        ],
+        step2: [
+          { op: 'mul', a: 12, b: 13, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 14, b: 15, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 11, b: 16, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
+          { op: 'mul', a: 13, b: 14, label: 'STEP 2 · 두 자릿수 × 두 자릿수' }
+        ],
+        step3: [
+          { op: 'div', a: 4,  b: 12, label: 'STEP 3 · 나눗셈 원리 (48 ÷ 4)' },
+          { op: 'div', a: 11, b: 12, label: 'STEP 3 · 나눗셈 원리 (132 ÷ 11)' },
+          { op: 'div', a: 12, b: 13, label: 'STEP 3 · 나눗셈 원리 (156 ÷ 12)' },
+          { op: 'div', a: 14, b: 12, label: 'STEP 3 · 나눗셈 원리 (168 ÷ 14)' }
+        ]
+      },
+      yuna: {
+        step1: [
+          { op: 'mul', a: 2, b: 12, label: '유나 STEP 1 · 묶음 곱셈' },
+          { op: 'mul', a: 3, b: 11, label: '유나 STEP 1 · 묶음 곱셈' },
+          { op: 'mul', a: 2, b: 14, label: '유나 STEP 1 · 묶음 곱셈' },
+          { op: 'mul', a: 4, b: 11, label: '유나 STEP 1 · 묶음 곱셈' }
+        ],
+        step2: [
+          { op: 'mul', a: 11, b: 11, label: '유나 STEP 2 · 4분면 모델' },
+          { op: 'mul', a: 11, b: 12, label: '유나 STEP 2 · 4분면 모델' },
+          { op: 'mul', a: 12, b: 12, label: '유나 STEP 2 · 4분면 모델' },
+          { op: 'mul', a: 12, b: 13, label: '유나 STEP 2 · 4분면 모델' }
+        ],
+        step3: [
+          { op: 'div', a: 2, b: 12, label: '유나 STEP 3 · 똑같이 나누기' },
+          { op: 'div', a: 3, b: 11, label: '유나 STEP 3 · 똑같이 나누기' },
+          { op: 'div', a: 3, b: 12, label: '유나 STEP 3 · 똑같이 나누기' },
+          { op: 'div', a: 4, b: 11, label: '유나 STEP 3 · 똑같이 나누기' }
+        ]
+      }
+    };
+
+    const BLOCK_SPECS = {
+      '100': { rows: 10, cols: 10, value: 100, name: '백 모형(100)' },
+      '10h': { rows: 1,  cols: 10, value: 10,  name: '가로 십 모형(10)' },
+      '10v': { rows: 10, cols: 1,  value: 10,  name: '세로 십 모형(10)' },
+      '1':   { rows: 1,  cols: 1,  value: 1,   name: '일 모형(1)' }
+    };
+
+    const state = {
+      learner: 'yohan',
+      mode: 'step1',
+      problemIdx: 0,
+      sandboxOp: 'mul',
+      sandboxA: 4,
+      sandboxB: 13,
+      selectedTool: '10h',
+      showRegionGuides: true,
+      soundEnabled: true,
+      gridExpanded: false,
+      placedBlocks: [],
+      nextBlockId: 1,
+      vSplits: [],
+      hSplits: [],
+      placementCompleted: false,
+      groupExpressions: [],
+      layout: {
+        canvasW: 600,
+        canvasH: 520,
+        dpr: 1,
+        rulerThickness: 28,
+        unitPx: 20,
+        gridPx: 400,
+        gridOriginX: 80,
+        gridOriginY: 60
+      },
+      pointer: {
+        mode: null,
+        axis: null,
+        toolType: null,
+        blockId: null,
+        origR: 0,
+        origC: 0,
+        origPos: 0,
+        currentPos: 0,
+        existedInitially: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        hasMoved: false,
+        snap: null
+      }
+    };
+
+    const SoundFX = {
+      ctx: null,
+      ensureCtx() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_) {
+          return null;
+        }
+      },
+      tone(freq, duration = 0.09, type = 'sine', gainVal = 0.12, delay = 0) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          const startTime = ctx.currentTime + delay;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        } catch (_) {}
+      },
+      playSelect() { this.tone(660, 0.05, 'sine', 0.09); },
+      playSnap() { this.tone(540, 0.08, 'triangle', 0.14); },
+      playSplitTick() { this.tone(780, 0.05, 'sine', 0.1); },
+      playRemove() { this.tone(330, 0.08, 'sine', 0.11); },
+      playBump() { this.tone(180, 0.13, 'sawtooth', 0.09); },
+      playSuccess() {
+        this.tone(523.25, 0.12, 'triangle', 0.15, 0);
+        this.tone(659.25, 0.12, 'triangle', 0.15, 0.09);
+        this.tone(783.99, 0.14, 'triangle', 0.16, 0.18);
+        this.tone(1046.50, 0.28, 'triangle', 0.18, 0.28);
+      }
+    };
+
+    function getCurrentProblem() {
+      if (state.mode === 'sandbox') {
+        return {
+          op: state.sandboxOp,
+          a: state.sandboxA,
+          b: state.sandboxB,
+          label: '자유 탐구'
+        };
+      }
+      const list = CURRICULUM[state.learner][state.mode];
+      return list[state.problemIdx % list.length];
+    }
+
+    function getRecommendedGridSize(prob) {
+      const maxProblemNum = prob.op === 'div'
+        ? Math.max(prob.a, prob.b, prob.a * prob.b)
+        : Math.max(prob.a, prob.b);
+      if (maxProblemNum <= BASE_GRID_SIZE) return BASE_GRID_SIZE;
+      return Math.min(MAX_ALLOWED_GRID_SIZE, Math.ceil(maxProblemNum / 10) * 10);
+    }
+
+    function updateGridExpandButtonUI(prob) {
+      const btn = document.getElementById('btnGridExpand');
+      if (!btn) return;
+      const recSize = getRecommendedGridSize(prob);
+      if (recSize <= BASE_GRID_SIZE && !state.gridExpanded) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      const targetExpandedSize = Math.max(30, recSize);
+      if (state.gridExpanded) {
+        btn.innerHTML = `<span>📐 20×20 격자로 축소 (${currentGridSize}×${currentGridSize} 중)</span>`;
+        btn.className = 'px-2.5 py-0.5 rounded-full bg-amber-300 hover:bg-amber-200 active:scale-95 text-amber-950 font-black text-xs shadow-2xs border border-amber-500 flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap';
+      } else {
+        btn.innerHTML = `<span>🔍 ${targetExpandedSize}×${targetExpandedSize} 격자로 보기</span>`;
+        btn.className = 'px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-amber-100 active:scale-95 text-blue-900 font-black text-xs shadow-2xs border border-blue-200 flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap';
+      }
+    }
+
+    function toggleGridExpansion() {
+      const prob = getCurrentProblem();
+      const targetExpandedSize = Math.max(30, getRecommendedGridSize(prob));
+      if (state.gridExpanded) {
+        const hasOver20 =
+          state.vSplits.some(v => v > BASE_GRID_SIZE) ||
+          state.hSplits.some(h => h > BASE_GRID_SIZE) ||
+          state.placedBlocks.some(b => b.r + b.rows > BASE_GRID_SIZE || b.c + b.cols > BASE_GRID_SIZE);
+        if (hasOver20) {
+          SoundFX.playBump();
+          showToast('20칸을 넘는 수모형이나 분할선이 있어 20×20 격자로 줄일 수 없어요!');
+          return;
+        }
+        state.gridExpanded = false;
+        currentGridSize = BASE_GRID_SIZE;
+        SoundFX.playSelect();
+        showToast('20×20 기본 격자로 전환했어요.');
+      } else {
+        state.gridExpanded = true;
+        currentGridSize = targetExpandedSize;
+        SoundFX.playSnap();
+        showToast(`${targetExpandedSize}×${targetExpandedSize} 확장 격자로 전환했어요!`);
+      }
+      updateGridExpandButtonUI(prob);
+      resizeCanvasToHost();
+      renderAll();
+    }
+
+    function loadProblem() {
+      const prob = getCurrentProblem();
+      const recGridSize = getRecommendedGridSize(prob);
+      state.placedBlocks = [];
+      state.nextBlockId = 1;
+      state.vSplits = [];
+      state.hSplits = [];
+      state.placementCompleted = false;
+      state.groupExpressions = [];
+      state.gridExpanded = recGridSize > BASE_GRID_SIZE;
+      currentGridSize = recGridSize;
+      state.pointer.mode = null;
+      state.pointer.snap = null;
+
+      updateGridExpandButtonUI(prob);
+
+      const ansInput = document.getElementById('userAnswerInput');
+      const ansWrap = document.getElementById('answerInputWrap');
+      if (ansInput) {
+        ansInput.value = '';
+        ansInput.disabled = true;
+      }
+      if (ansWrap) {
+        ansWrap.classList.add('opacity-60');
+        ansWrap.classList.remove('ring-2', 'ring-amber-400');
+      }
+      const btnComplete = document.getElementById('btnCompletePlacement');
+      const btnCheck = document.getElementById('btnCheckAnswer');
+      if (btnComplete) btnComplete.classList.remove('hidden');
+      if (btnCheck) btnCheck.classList.add('hidden');
+      const nextBtn = document.getElementById('btnNextProblem');
+      if (nextBtn) nextBtn.classList.add('hidden');
+
+      const stepBadge = document.getElementById('stepBadge');
+      const problemNav = document.getElementById('problemNav');
+      const sandboxCtrl = document.getElementById('sandboxControls');
+      const divBadge = document.getElementById('divisionRemainingBadge');
+
+      if (state.mode === 'sandbox') {
+        stepBadge.textContent = '✏️ 자유 탐구';
+        problemNav.classList.add('hidden');
+        sandboxCtrl.classList.remove('hidden');
+      } else {
+        problemNav.classList.remove('hidden');
+        sandboxCtrl.classList.add('hidden');
+        const list = CURRICULUM[state.learner][state.mode];
+        stepBadge.textContent = prob.label;
+        document.getElementById('problemCounter').textContent = `${state.problemIdx + 1} / ${list.length}`;
+      }
+
+      if (prob.op === 'div') {
+        divBadge.classList.remove('hidden');
+        divBadge.textContent = `목표 수모형: ${prob.a * prob.b}`;
+      } else {
+        divBadge.classList.add('hidden');
+      }
+
+      updateProblemTexts(prob);
+      resizeCanvasToHost();
+      renderAll();
+    }
+
+    function updateProblemTexts(prob) {
+      const mainEqEl = document.getElementById('equationCardMain');
+      if (!mainEqEl) return;
+
+      if (prob.op === 'mul') {
+        mainEqEl.innerHTML = `${prob.a} × ${prob.b} = <span class="text-blue-600">?</span>`;
+      } else {
+        const dividend = prob.a * prob.b;
+        mainEqEl.innerHTML = `${dividend} ÷ ${prob.a} = <span class="text-blue-600">?</span>`;
+      }
+    }
+
+    function resizeCanvasToHost() {
+      const canvas = document.getElementById('modelCanvas');
+      const host = document.getElementById('canvasHost');
+      if (!canvas || !host) return;
+
+      const rect = host.getBoundingClientRect();
+      const cssW = Math.max(300, Math.floor(rect.width || host.clientWidth || 560));
+      const cssH = Math.max(300, Math.floor(rect.height || host.clientHeight || 460));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+
+      const rulerThickness = 28;
+      const topBadgeMargin = 22;
+      const bottomBadgeMargin = 16;
+      const availGridW = cssW - rulerThickness - 24;
+      const availGridH = cssH - rulerThickness - topBadgeMargin - bottomBadgeMargin;
+      const maxGridPx = Math.max(220, Math.min(620, Math.min(availGridW, availGridH)));
+
+      const unitPx = Math.max(6, Math.floor(maxGridPx / currentGridSize));
+      const gridPx = unitPx * currentGridSize;
+      const totalWidth = rulerThickness + gridPx;
+      const gridOriginX = Math.max(rulerThickness + 6, Math.floor((cssW - totalWidth) / 2) + rulerThickness);
+      const gridOriginY = Math.max(rulerThickness + 16, Math.floor((cssH - gridPx) / 2) + 8);
+
+      state.layout = {
+        canvasW: cssW,
+        canvasH: cssH,
+        dpr,
+        rulerThickness,
+        unitPx,
+        gridPx,
+        gridOriginX,
+        gridOriginY
+      };
+    }
+
+    function getSegments(splits, totalSize) {
+      const clean = [...new Set(splits)]
+        .filter(n => Number.isInteger(n) && n > 0 && n < totalSize)
+        .sort((a, b) => a - b);
+      const boundaries = [0, ...clean, totalSize];
+      const segs = [];
+      for (let i = 0; i < boundaries.length - 1; i++) {
+        const start = boundaries[i];
+        const end = boundaries[i + 1];
+        segs.push({
+          start,
+          end,
+          length: end - start,
+          center: (start + end) / 2
+        });
+      }
+      return segs;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawManipulativeBlock(ctx, type, x, y, w, h, alpha = 1) {
+      const u = state.layout.unitPx;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (type === '100') {
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, '#ff7e3e');
+        grad.addColorStop(1, '#ea5115');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 4);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(184, 51, 6, 0.35)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + i * u, y + 1);
+          ctx.lineTo(x + i * u, y + h - 1);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x + 1, y + i * u);
+          ctx.lineTo(x + w - 1, y + i * u);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#b83306';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, x, y, w, h, 4);
+        ctx.stroke();
+      } else if (type === '10h') {
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, '#3b9eff');
+        grad.addColorStop(1, '#1570d6');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(12, 77, 156, 0.42)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + i * u, y + 1);
+          ctx.lineTo(x + i * u, y + h - 1);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#0c4d9c';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.stroke();
+      } else if (type === '10v') {
+        const grad = ctx.createLinearGradient(x, y, x + w, y);
+        grad.addColorStop(0, '#3b9eff');
+        grad.addColorStop(1, '#1570d6');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(12, 77, 156, 0.42)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + 1, y + i * u);
+          ctx.lineTo(x + w - 1, y + i * u);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#0c4d9c';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.stroke();
+      } else {
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, '#fde047');
+        grad.addColorStop(1, '#eab308');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = '#9a5b06';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const canvas = document.getElementById('modelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const { canvasW, canvasH, dpr, rulerThickness, unitPx, gridPx, gridOriginX, gridOriginY } = state.layout;
+      const prob = getCurrentProblem();
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      let activeMaxC = prob.a;
+      let activeMaxR = prob.b;
+      if (state.placedBlocks.length > 0) {
+        let bMaxR = 0, bMaxC = 0;
+        state.placedBlocks.forEach(b => {
+          bMaxR = Math.max(bMaxR, b.r + b.rows);
+          bMaxC = Math.max(bMaxC, b.c + b.cols);
+        });
+        const swappedFits = bMaxC <= prob.b && bMaxR <= prob.a && (bMaxC > prob.a || bMaxR > prob.b);
+        if (swappedFits) {
+          activeMaxC = prob.b;
+          activeMaxR = prob.a;
+        } else {
+          activeMaxC = Math.max(bMaxC, prob.a);
+          activeMaxR = Math.max(bMaxR, prob.b);
+        }
+      } else if (
+        prob.a !== prob.b &&
+        ((state.vSplits.includes(prob.b) && !state.vSplits.includes(prob.a)) ||
+          (state.hSplits.includes(prob.a) && !state.hSplits.includes(prob.b)))
+      ) {
+        activeMaxC = prob.b;
+        activeMaxR = prob.a;
+      }
+
+      // 1. 위쪽 가로 눈금 바
+      const topRulerX = gridOriginX;
+      const topRulerY = gridOriginY - rulerThickness;
+      ctx.fillStyle = 'rgba(23, 37, 84, 0.42)';
+      ctx.strokeStyle = 'rgba(191, 219, 254, 0.45)';
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, topRulerX, topRulerY, gridPx, rulerThickness, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const labelStep = currentGridSize >= 40 ? 5 : (unitPx >= 13 ? 1 : 5);
+      for (let c = 1; c <= currentGridSize; c++) {
+        const tickX = gridOriginX + c * unitPx;
+        const isMajor = c % 5 === 0 || c === 1;
+        const hasSplit = state.vSplits.includes(c);
+
+        if (c % labelStep === 0 || c === 1 || hasSplit) {
+          ctx.font = `900 ${currentGridSize >= 40 ? 8 : 8.5}px "Noto Sans KR", sans-serif`;
+          ctx.fillStyle = hasSplit ? '#fda4af' : (isMajor ? '#ffffff' : 'rgba(219, 234, 254, 0.78)');
+          ctx.fillText(String(c), tickX, topRulerY + rulerThickness - 9);
+        }
+
+        ctx.strokeStyle = hasSplit ? '#fb7185' : (isMajor ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.45)');
+        ctx.lineWidth = hasSplit ? 2 : (isMajor ? 1.5 : 1);
+        const tickH = hasSplit ? 8 : (isMajor ? 6 : 4);
+        ctx.beginPath();
+        ctx.moveTo(tickX, topRulerY + rulerThickness);
+        ctx.lineTo(tickX, topRulerY + rulerThickness - tickH);
+        ctx.stroke();
+      }
+
+      // 2. 왼쪽 세로 눈금 바
+      const leftRulerX = gridOriginX - rulerThickness;
+      const leftRulerY = gridOriginY;
+      ctx.fillStyle = 'rgba(23, 37, 84, 0.42)';
+      ctx.strokeStyle = 'rgba(191, 219, 254, 0.45)';
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, leftRulerX, leftRulerY, rulerThickness, gridPx, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let r = 1; r <= currentGridSize; r++) {
+        const tickY = gridOriginY + r * unitPx;
+        const isMajor = r % 5 === 0 || r === 1;
+        const hasSplit = state.hSplits.includes(r);
+
+        if (r % labelStep === 0 || r === 1 || hasSplit) {
+          ctx.font = `900 ${currentGridSize >= 40 ? 8 : 8.5}px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = hasSplit ? '#fda4af' : (isMajor ? '#ffffff' : 'rgba(219, 234, 254, 0.78)');
+          ctx.fillText(String(r), leftRulerX + rulerThickness - 9, tickY);
+        }
+
+        ctx.strokeStyle = hasSplit ? '#fb7185' : (isMajor ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.45)');
+        ctx.lineWidth = hasSplit ? 2 : (isMajor ? 1.5 : 1);
+        const tickW = hasSplit ? 8 : (isMajor ? 6 : 4);
+        ctx.beginPath();
+        ctx.moveTo(leftRulerX + rulerThickness, tickY);
+        ctx.lineTo(leftRulerX + rulerThickness - tickW, tickY);
+        ctx.stroke();
+      }
+
+      // 3. 흰색 격자판 배경
+      ctx.fillStyle = '#ffffff';
+      drawRoundRect(ctx, gridOriginX, gridOriginY, gridPx, gridPx, 8);
+      ctx.fill();
+
+      for (let i = 0; i <= currentGridSize; i++) {
+        const isFive = i % 5 === 0;
+        ctx.strokeStyle = isFive ? '#94a3b8' : '#cbd5e1';
+        ctx.lineWidth = isFive ? 1.25 : 1;
+
+        const vx = gridOriginX + i * unitPx;
+        ctx.beginPath();
+        ctx.moveTo(vx, gridOriginY);
+        ctx.lineTo(vx, gridOriginY + gridPx);
+        ctx.stroke();
+
+        const hy = gridOriginY + i * unitPx;
+        ctx.beginPath();
+        ctx.moveTo(gridOriginX, hy);
+        ctx.lineTo(gridOriginX + gridPx, hy);
+        ctx.stroke();
+      }
+
+      // 4. 구간 길이 배지 및 영역 안내 라벨
+      const boundC = state.vSplits.length > 0 ? Math.max(...state.vSplits, activeMaxC) : activeMaxC;
+      const boundR = state.hSplits.length > 0 ? Math.max(...state.hSplits, activeMaxR) : activeMaxR;
+      const vSegs = getSegments(state.vSplits.filter(v => v < boundC), boundC);
+      const hSegs = getSegments(state.hSplits.filter(h => h < boundR), boundR);
+
+      if (state.vSplits.length > 0) {
+        vSegs.forEach(seg => {
+          const segX = gridOriginX + seg.start * unitPx;
+          const segW = seg.length * unitPx;
+          if (segW >= 22) {
+            const pillW = Math.min(segW - 4, 26);
+            const pillH = 14;
+            const pillX = segX + (segW - pillW) / 2;
+            const pillY = topRulerY - pillH - 2;
+            ctx.fillStyle = '#fcd34d';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1;
+            drawRoundRect(ctx, pillX, pillY, pillW, pillH, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 10px "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(seg.length), pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          }
+        });
+      }
+
+      if (state.hSplits.length > 0) {
+        hSegs.forEach(seg => {
+          const segY = gridOriginY + seg.start * unitPx;
+          const segH = seg.length * unitPx;
+          if (segH >= 22) {
+            const pillW = 22;
+            const pillH = 14;
+            const pillX = leftRulerX - pillW - 3;
+            const pillY = segY + (segH - pillH) / 2;
+            ctx.fillStyle = '#fcd34d';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1;
+            drawRoundRect(ctx, pillX, pillY, pillW, pillH, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 10px "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(seg.length), pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          }
+        });
+      }
+
+      if (state.showRegionGuides && !state.placementCompleted && (state.vSplits.length > 0 || state.hSplits.length > 0)) {
+        vSegs.forEach(vSeg => {
+          hSegs.forEach(hSeg => {
+            const rx = gridOriginX + vSeg.start * unitPx;
+            const ry = gridOriginY + hSeg.start * unitPx;
+            const rw = vSeg.length * unitPx;
+            const rh = hSeg.length * unitPx;
+
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx, ry, rw, rh);
+
+            if (rw >= 42 && rh >= 24) {
+              const label = `${vSeg.length}×${hSeg.length}=${vSeg.length * hSeg.length}`;
+              ctx.font = '800 10px "Noto Sans KR", sans-serif';
+              const textW = ctx.measureText(label).width + 8;
+              const tagX = rx + rw / 2 - textW / 2;
+              const tagY = ry + rh / 2 - 7;
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+              drawRoundRect(ctx, tagX, tagY, textW, 14, 4);
+              ctx.fill();
+
+              ctx.fillStyle = 'rgba(225, 29, 72, 0.78)';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, rx + rw / 2, ry + rh / 2 + 0.5);
+            }
+          });
+        });
+      }
+
+      // 5. 빨간 점선 분할선 및 핸들
+      const splitLineMaxY = gridOriginY + boundR * unitPx;
+      const splitLineMaxX = gridOriginX + boundC * unitPx;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      state.vSplits.forEach(colPos => {
+        const sx = gridOriginX + colPos * unitPx;
+        ctx.beginPath();
+        ctx.moveTo(sx, gridOriginY);
+        ctx.lineTo(sx, splitLineMaxY);
+        ctx.stroke();
+      });
+      state.hSplits.forEach(rowPos => {
+        const sy = gridOriginY + rowPos * unitPx;
+        ctx.beginPath();
+        ctx.moveTo(gridOriginX, sy);
+        ctx.lineTo(splitLineMaxX, sy);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      state.vSplits.forEach(colPos => {
+        const sx = gridOriginX + colPos * unitPx;
+        const hy = gridOriginY + 12;
+        ctx.fillStyle = '#f43f5e';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, hy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 9px "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↔', sx, hy + 0.5);
+      });
+
+      state.hSplits.forEach(rowPos => {
+        const sy = gridOriginY + rowPos * unitPx;
+        const hx = gridOriginX + 12;
+        ctx.fillStyle = '#f43f5e';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(hx, sy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 9px "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↕', hx, sy + 0.5);
+      });
+
+      // 6. 배치된 수모형 렌더
+      state.placedBlocks.forEach(block => {
+        const bx = gridOriginX + block.c * unitPx;
+        const by = gridOriginY + block.r * unitPx;
+        const bw = block.cols * unitPx;
+        const bh = block.rows * unitPx;
+        drawManipulativeBlock(ctx, block.type, bx, by, bw, bh, 1);
+      });
+
+      // 7. 드래그 중 스냅 미리보기 박스
+      if (state.pointer.hasMoved && state.pointer.snap) {
+        const s = state.pointer.snap;
+        const sx = gridOriginX + s.c * unitPx;
+        const sy = gridOriginY + s.r * unitPx;
+        const sw = s.cols * unitPx;
+        const sh = s.rows * unitPx;
+
+        ctx.save();
+        ctx.fillStyle = s.valid ? 'rgba(34, 197, 94, 0.32)' : 'rgba(239, 68, 68, 0.28)';
+        ctx.strokeStyle = s.valid ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        drawRoundRect(ctx, sx, sy, sw, sh, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 8. 놓음 완료 배지
+      if (state.placementCompleted && state.groupExpressions.length > 0) {
+        state.groupExpressions.forEach(group => {
+          const rx = gridOriginX + group.minC * unitPx;
+          const ry = gridOriginY + group.minR * unitPx;
+          const rw = group.width * unitPx;
+          const rh = group.height * unitPx;
+          const totalArea = group.width * group.height;
+          const text = `${group.width} × ${group.height} = ${totalArea}`;
+
+          ctx.save();
+          ctx.strokeStyle = group.strokeColor;
+          ctx.lineWidth = 3;
+          drawRoundRect(ctx, rx + 1, ry + 1, rw - 2, rh - 2, 4);
+          ctx.stroke();
+
+          ctx.font = '900 12px "Noto Sans KR", sans-serif';
+          const textW = ctx.measureText(text).width + 14;
+          const badgeH = 22;
+
+          let badgeX = rx + rw / 2 - textW / 2;
+          let badgeY = ry + rh / 2 - badgeH / 2;
+
+          badgeX = Math.max(gridOriginX + 2, Math.min(gridOriginX + gridPx - textW - 2, badgeX));
+          badgeY = Math.max(gridOriginY + 2, Math.min(gridOriginY + gridPx - badgeH - 2, badgeY));
+
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 1;
+
+          ctx.fillStyle = group.bgFill;
+          ctx.strokeStyle = group.strokeColor;
+          ctx.lineWidth = 2;
+          drawRoundRect(ctx, badgeX, badgeY, textW, badgeH, 10);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.stroke();
+
+          ctx.fillStyle = group.textColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, badgeX + textW / 2, badgeY + badgeH / 2 + 0.5);
+          ctx.restore();
+        });
+      }
+
+      // 9. 드래그 중 커서 따라다니는 플로팅 수모형
+      if (state.pointer.hasMoved && (state.pointer.mode === 'trayCreate' || state.pointer.mode === 'blockMove')) {
+        const spec = BLOCK_SPECS[state.pointer.toolType];
+        const gw = spec.cols * unitPx;
+        const gh = spec.rows * unitPx;
+        const gx = state.pointer.lastX - gw / 2;
+        const gy = state.pointer.lastY - gh / 2;
+        drawManipulativeBlock(ctx, state.pointer.toolType, gx, gy, gw, gh, 0.88);
+      }
+
+      ctx.restore();
+    }
+
+    function clientToCanvasPoint(clientX, clientY) {
+      const canvas = document.getElementById('modelCanvas');
+      if (!canvas) return { x: 0, y: 0 };
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function hitTestSplitHandle(cx, cy) {
+      const { gridOriginX, gridOriginY, unitPx } = state.layout;
+      for (const colPos of state.vSplits) {
+        const sx = gridOriginX + colPos * unitPx;
+        const hy = gridOriginY + 12;
+        if (Math.hypot(cx - sx, cy - hy) <= 14) {
+          return { axis: 'v', pos: colPos };
+        }
+      }
+      for (const rowPos of state.hSplits) {
+        const sy = gridOriginY + rowPos * unitPx;
+        const hx = gridOriginX + 12;
+        if (Math.hypot(cx - hx, cy - sy) <= 14) {
+          return { axis: 'h', pos: rowPos };
+        }
+      }
+      return null;
+    }
+
+    function hitTestPlacedBlock(cx, cy) {
+      const { gridOriginX, gridOriginY, unitPx } = state.layout;
+      for (let i = state.placedBlocks.length - 1; i >= 0; i--) {
+        const b = state.placedBlocks[i];
+        const bx = gridOriginX + b.c * unitPx;
+        const by = gridOriginY + b.r * unitPx;
+        const bw = b.cols * unitPx;
+        const bh = b.rows * unitPx;
+        if (cx >= bx && cx <= bx + bw && cy >= by && cy <= by + bh) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+    function computeSnapForCanvasPoint(cx, cy, toolType) {
+      const { gridOriginX, gridOriginY, gridPx, unitPx } = state.layout;
+      const pad = 28;
+      if (
+        cx < gridOriginX - pad ||
+        cx > gridOriginX + gridPx + pad ||
+        cy < gridOriginY - pad ||
+        cy > gridOriginY + gridPx + pad
+      ) {
+        return null;
+      }
+
+      const spec = BLOCK_SPECS[toolType];
+      const relX = cx - gridOriginX - (spec.cols * unitPx) / 2 + unitPx / 2;
+      const relY = cy - gridOriginY - (spec.rows * unitPx) / 2 + unitPx / 2;
+      const c = Math.round(relX / unitPx);
+      const r = Math.round(relY / unitPx);
+      const valid = canPlaceAt(toolType, r, c);
+      return { r, c, rows: spec.rows, cols: spec.cols, valid };
+    }
+
+    function handleCanvasPointerDown(e) {
+      e.preventDefault();
+      const pt = clientToCanvasPoint(e.clientX, e.clientY);
+      const { gridOriginX, gridOriginY, gridPx, rulerThickness, unitPx } = state.layout;
+
+      const hitHandle = hitTestSplitHandle(pt.x, pt.y);
+      if (hitHandle) {
+        state.pointer = {
+          mode: 'splitDrag',
+          axis: hitHandle.axis,
+          origPos: hitHandle.pos,
+          currentPos: hitHandle.pos,
+          startX: pt.x,
+          startY: pt.y,
+          lastX: pt.x,
+          lastY: pt.y,
+          hasMoved: false,
+          snap: null
+        };
+        bindCanvasPointerListeners();
+        return;
+      }
+
+      const inTopRuler =
+        pt.x >= gridOriginX &&
+        pt.x <= gridOriginX + gridPx &&
+        pt.y >= gridOriginY - rulerThickness &&
+        pt.y <= gridOriginY;
+
+      const inLeftRuler =
+        pt.x >= gridOriginX - rulerThickness &&
+        pt.x <= gridOriginX &&
+        pt.y >= gridOriginY &&
+        pt.y <= gridOriginY + gridPx;
+
+      if (inTopRuler || inLeftRuler) {
+        const axis = inTopRuler ? 'v' : 'h';
+        const raw = axis === 'v'
+          ? Math.round((pt.x - gridOriginX) / unitPx)
+          : Math.round((pt.y - gridOriginY) / unitPx);
+        const pos = Math.max(1, Math.min(currentGridSize, raw));
+        const arrKey = axis === 'v' ? 'vSplits' : 'hSplits';
+        const existed = state[arrKey].includes(pos);
+
+        if (!existed) {
+          state[arrKey] = [...state[arrKey], pos].sort((a, b) => a - b);
+          SoundFX.playSplitTick();
+          renderAll();
+        }
+
+        state.pointer = {
+          mode: 'scaleDrag',
+          axis,
+          origPos: pos,
+          currentPos: pos,
+          existedInitially: existed,
+          startX: pt.x,
+          startY: pt.y,
+          lastX: pt.x,
+          lastY: pt.y,
+          hasMoved: false,
+          snap: null
+        };
+        bindCanvasPointerListeners();
+        return;
+      }
+
+      const hitBlock = hitTestPlacedBlock(pt.x, pt.y);
+      if (hitBlock) {
+        state.pointer = {
+          mode: 'blockMove',
+          blockId: hitBlock.id,
+          toolType: hitBlock.type,
+          origR: hitBlock.r,
+          origC: hitBlock.c,
+          startX: pt.x,
+          startY: pt.y,
+          lastX: pt.x,
+          lastY: pt.y,
+          hasMoved: false,
+          snap: null
+        };
+        bindCanvasPointerListeners();
+        return;
+      }
+
+      if (
+        pt.x >= gridOriginX &&
+        pt.x <= gridOriginX + gridPx &&
+        pt.y >= gridOriginY &&
+        pt.y <= gridOriginY + gridPx
+      ) {
+        const c = Math.floor((pt.x - gridOriginX) / unitPx);
+        const r = Math.floor((pt.y - gridOriginY) / unitPx);
+        if (!canPlaceAt(state.selectedTool, r, c)) {
+          SoundFX.playBump();
+          showToast('그 위치에는 수모형을 놓을 수 없어요!');
+          return;
+        }
+        placeBlockAt(state.selectedTool, r, c);
+      }
+    }
+
+    function handleTrayPointerDown(e, toolType) {
+      e.preventDefault();
+      selectTool(toolType);
+      const pt = clientToCanvasPoint(e.clientX, e.clientY);
+
+      state.pointer = {
+        mode: 'trayCreate',
+        toolType,
+        startX: pt.x,
+        startY: pt.y,
+        lastX: pt.x,
+        lastY: pt.y,
+        hasMoved: false,
+        snap: null
+      };
+      bindCanvasPointerListeners();
+    }
+
+    function bindCanvasPointerListeners() {
+      window.addEventListener('pointermove', handleGlobalPointerMove);
+      window.addEventListener('pointerup', handleGlobalPointerUp);
+    }
+
+    function handleGlobalPointerMove(e) {
+      const p = state.pointer;
+      if (!p.mode) return;
+
+      const pt = clientToCanvasPoint(e.clientX, e.clientY);
+      p.lastX = pt.x;
+      p.lastY = pt.y;
+
+      if (!p.hasMoved && Math.hypot(pt.x - p.startX, pt.y - p.startY) > 6) {
+        p.hasMoved = true;
+        if (p.mode === 'blockMove') {
+          state.placedBlocks = state.placedBlocks.filter(b => b.id !== p.blockId);
+          resetPlacementStepUI();
+          renderSummaryPanel();
+        }
+      }
+
+      if (p.hasMoved) {
+        if (p.mode === 'trayCreate' || p.mode === 'blockMove') {
+          p.snap = computeSnapForCanvasPoint(pt.x, pt.y, p.toolType);
+          renderCanvas();
+        } else if (p.mode === 'splitDrag' || p.mode === 'scaleDrag') {
+          const { gridOriginX, gridOriginY, unitPx } = state.layout;
+          const raw = p.axis === 'v'
+            ? Math.round((pt.x - gridOriginX) / unitPx)
+            : Math.round((pt.y - gridOriginY) / unitPx);
+          const nextPos = Math.max(1, Math.min(currentGridSize, raw));
+          if (nextPos !== p.currentPos) {
+            const arrKey = p.axis === 'v' ? 'vSplits' : 'hSplits';
+            state[arrKey] = state[arrKey].filter(v => v !== p.currentPos);
+            if (!state[arrKey].includes(nextPos)) {
+              state[arrKey].push(nextPos);
+              state[arrKey].sort((a, b) => a - b);
+            }
+            p.currentPos = nextPos;
+            SoundFX.playSplitTick();
+            renderAll();
+          }
+        }
+      }
+    }
+
+    function handleGlobalPointerUp(e) {
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      window.removeEventListener('pointerup', handleGlobalPointerUp);
+
+      const p = state.pointer;
+      if (!p.mode) return;
+
+      const pt = clientToCanvasPoint(e.clientX, e.clientY);
+      p.lastX = pt.x;
+      p.lastY = pt.y;
+
+      if (p.mode === 'blockMove') {
+        if (!p.hasMoved) {
+          state.placedBlocks = state.placedBlocks.filter(b => b.id !== p.blockId);
+          resetPlacementStepUI();
+          SoundFX.playRemove();
+          document.getElementById('btnNextProblem').classList.add('hidden');
+          renderAll();
+        } else {
+          const snap = computeSnapForCanvasPoint(pt.x, pt.y, p.toolType);
+          if (snap && snap.valid) {
+            placeBlockAt(p.toolType, snap.r, snap.c);
+          } else {
+            placeBlockAt(p.toolType, p.origR, p.origC);
+            SoundFX.playBump();
+            showToast('그 위치로 옮길 수 없어 원래 자리에 두었어요!');
+          }
+        }
+      } else if (p.mode === 'trayCreate') {
+        if (p.hasMoved) {
+          const snap = computeSnapForCanvasPoint(pt.x, pt.y, p.toolType);
+          if (snap && snap.valid) {
+            placeBlockAt(p.toolType, snap.r, snap.c);
+          } else if (snap) {
+            SoundFX.playBump();
+            showToast(`이미 수모형이 있거나 현재 ${currentGridSize}×${currentGridSize} 격자 범위를 벗어났어요!`);
+          }
+        }
+      } else if (p.mode === 'splitDrag' && !p.hasMoved) {
+        const arrKey = p.axis === 'v' ? 'vSplits' : 'hSplits';
+        state[arrKey] = state[arrKey].filter(v => v !== p.origPos);
+        SoundFX.playRemove();
+        showToast('분할선을 지웠어요.');
+        renderAll();
+      } else if (p.mode === 'scaleDrag' && p.existedInitially && !p.hasMoved) {
+        const arrKey = p.axis === 'v' ? 'vSplits' : 'hSplits';
+        state[arrKey] = state[arrKey].filter(v => v !== p.origPos);
+        SoundFX.playRemove();
+        renderAll();
+      }
+
+      state.pointer = {
+        mode: null,
+        axis: null,
+        toolType: null,
+        blockId: null,
+        origR: 0,
+        origC: 0,
+        origPos: 0,
+        currentPos: 0,
+        existedInitially: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        hasMoved: false,
+        snap: null
+      };
+      renderCanvas();
+    }
+
+    function canPlaceAt(toolType, r, c) {
+      const spec = BLOCK_SPECS[toolType];
+      if (r < 0 || c < 0 || r + spec.rows > currentGridSize || c + spec.cols > currentGridSize) {
+        return false;
+      }
+      for (const b of state.placedBlocks) {
+        const overlapR = r < b.r + b.rows && r + spec.rows > b.r;
+        const overlapC = c < b.c + b.cols && c + spec.cols > b.c;
+        if (overlapR && overlapC) return false;
+      }
+      return true;
+    }
+
+    function placeBlockAt(type, r, c) {
+      if (!canPlaceAt(type, r, c)) return false;
+      const spec = BLOCK_SPECS[type];
+      state.placedBlocks.push({
+        id: state.nextBlockId++,
+        type,
+        r,
+        c,
+        rows: spec.rows,
+        cols: spec.cols,
+        value: spec.value
+      });
+      resetPlacementStepUI();
+      SoundFX.playSnap();
+      renderAll();
+      return true;
+    }
+
+    function resetPlacementStepUI() {
+      state.placementCompleted = false;
+      state.groupExpressions = [];
+      const btnComplete = document.getElementById('btnCompletePlacement');
+      const btnCheck = document.getElementById('btnCheckAnswer');
+      const ansInput = document.getElementById('userAnswerInput');
+      const ansWrap = document.getElementById('answerInputWrap');
+      if (btnComplete) btnComplete.classList.remove('hidden');
+      if (btnCheck) btnCheck.classList.add('hidden');
+      if (ansInput) ansInput.disabled = true;
+      if (ansWrap) {
+        ansWrap.classList.add('opacity-60');
+        ansWrap.classList.remove('ring-2', 'ring-amber-400');
+      }
+    }
+
+    function clearSplits() {
+      state.vSplits = [];
+      state.hSplits = [];
+      resetPlacementStepUI();
+      SoundFX.playRemove();
+      document.getElementById('btnNextProblem').classList.add('hidden');
+      renderAll();
+      showToast('모든 빨간 분할선을 지웠어요.');
+    }
+
+    function resetBoard() {
+      state.placedBlocks = [];
+      resetPlacementStepUI();
+      SoundFX.playRemove();
+      document.getElementById('btnNextProblem').classList.add('hidden');
+      renderAll();
+      showToast('놓인 수모형을 모두 비웠어요.');
+    }
+
+    function resetAllBoardAndSplits() {
+      state.vSplits = [];
+      state.hSplits = [];
+      state.placedBlocks = [];
+      resetPlacementStepUI();
+      SoundFX.playRemove();
+      document.getElementById('btnNextProblem').classList.add('hidden');
+      renderAll();
+      showToast('분할선과 수모형을 모두 비웠어요.');
+    }
+
+    function computeColorGroupExpressions() {
+      const occupied = new Set();
+      let minR = currentGridSize, maxR = 0, minC = currentGridSize, maxC = 0;
+
+      state.placedBlocks.forEach(b => {
+        for (let r = b.r; r < b.r + b.rows; r++) {
+          for (let c = b.c; c < b.c + b.cols; c++) {
+            occupied.add(`${r},${c}`);
+            minR = Math.min(minR, r);
+            maxR = Math.max(maxR, r + 1);
+            minC = Math.min(minC, c);
+            maxC = Math.max(maxC, c + 1);
+          }
+        }
+      });
+
+      if (occupied.size === 0) return [];
+
+      const cCuts = new Set([minC, maxC]);
+      state.vSplits.forEach(v => {
+        if (v > minC && v < maxC) cCuts.add(v);
+      });
+      for (let g = Math.ceil((minC + 1) / 10) * 10; g < maxC; g += 10) {
+        cCuts.add(g);
+      }
+
+      const rCuts = new Set([minR, maxR]);
+      state.hSplits.forEach(h => {
+        if (h > minR && h < maxR) rCuts.add(h);
+      });
+      for (let g = Math.ceil((minR + 1) / 10) * 10; g < maxR; g += 10) {
+        rCuts.add(g);
+      }
+
+      const sortedC = [...cCuts].sort((a, b) => a - b);
+      const sortedR = [...rCuts].sort((a, b) => a - b);
+
+      const palette = [
+        { strokeColor: '#2563eb', bgFill: '#eff6ff', textColor: '#1d4ed8' },
+        { strokeColor: '#d97706', bgFill: '#fffbeb', textColor: '#b45309' },
+        { strokeColor: '#ea580c', bgFill: '#fff7ed', textColor: '#c2410c' },
+        { strokeColor: '#059669', bgFill: '#ecfdf5', textColor: '#047857' }
+      ];
+
+      const groups = [];
+      let idx = 0;
+      for (let ri = 0; ri < sortedR.length - 1; ri++) {
+        for (let ci = 0; ci < sortedC.length - 1; ci++) {
+          const r1 = sortedR[ri], r2 = sortedR[ri + 1];
+          const c1 = sortedC[ci], c2 = sortedC[ci + 1];
+
+          let hasCell = false;
+          for (let r = r1; r < r2 && !hasCell; r++) {
+            for (let c = c1; c < c2; c++) {
+              if (occupied.has(`${r},${c}`)) {
+                hasCell = true;
+                break;
+              }
+            }
+          }
+          if (!hasCell) continue;
+
+          const style = palette[idx % palette.length];
+          idx += 1;
+          groups.push({
+            minR: r1,
+            maxR: r2,
+            minC: c1,
+            maxC: c2,
+            width: c2 - c1,
+            height: r2 - r1,
+            ...style
+          });
+        }
+      }
+
+      return groups;
+    }
+
+    function validateBoardPlacement() {
+      const prob = getCurrentProblem();
+      const expectedTotal = prob.a * prob.b;
+
+      const orientations = [{ targetC: prob.a, targetR: prob.b }];
+      if (prob.a !== prob.b) {
+        orientations.push({ targetC: prob.b, targetR: prob.a });
+      }
+
+      let lastFailMsg = '';
+      for (const { targetC, targetR } of orientations) {
+        const boundC = state.vSplits.length > 0 ? Math.max(...state.vSplits, targetC) : targetC;
+        const boundR = state.hSplits.length > 0 ? Math.max(...state.hSplits, targetR) : targetR;
+        const vSegs = getSegments(state.vSplits.filter(v => v < boundC), boundC);
+        const hSegs = getSegments(state.hSplits.filter(h => h < boundR), boundR);
+
+        const vMatches =
+          vSegs.reduce((acc, s) => acc + s.length, 0) === targetC ||
+          (state.vSplits.includes(targetC) &&
+            vSegs.filter(s => s.end <= targetC).reduce((acc, s) => acc + s.length, 0) === targetC);
+        const hMatches =
+          hSegs.reduce((acc, s) => acc + s.length, 0) === targetR ||
+          (state.hSplits.includes(targetR) &&
+            hSegs.filter(s => s.end <= targetR).reduce((acc, s) => acc + s.length, 0) === targetR);
+
+        if (!vMatches || !hMatches) {
+          lastFailMsg =
+            prob.a === prob.b
+              ? `먼저 가로 ${prob.a}칸, 세로 ${prob.b}칸 크기가 되도록 눈금 분할선을 그어보세요!`
+              : `먼저 (가로 ${prob.a}×세로 ${prob.b}) 또는 (가로 ${prob.b}×세로 ${prob.a}) 크기가 되도록 눈금 분할선을 그어보세요!`;
+          continue;
+        }
+
+        const cellCovered = Array.from({ length: targetR }, () => Array(targetC).fill(false));
+        let outOfTargetCells = 0;
+
+        for (const b of state.placedBlocks) {
+          for (let r = b.r; r < b.r + b.rows; r++) {
+            for (let c = b.c; c < b.c + b.cols; c++) {
+              if (r < targetR && c < targetC) {
+                cellCovered[r][c] = true;
+              } else {
+                outOfTargetCells += 1;
+              }
+            }
+          }
+        }
+
+        let coveredCount = 0;
+        for (let r = 0; r < targetR; r++) {
+          for (let c = 0; c < targetC; c++) {
+            if (cellCovered[r][c]) coveredCount += 1;
+          }
+        }
+
+        if (coveredCount < expectedTotal) {
+          lastFailMsg = `가로 ${targetC} × 세로 ${targetR} 영역 중 ${coveredCount}/${expectedTotal}칸만 채워졌어요. 수모형을 더 채워주세요!`;
+          continue;
+        }
+
+        if (outOfTargetCells > 0) {
+          lastFailMsg = `정해진 가로 ${targetC} × 세로 ${targetR} 영역 밖에도 수모형이 놓여 있어요. 정리해 볼까요?`;
+          continue;
+        }
+
+        return { ok: true, targetC, targetR, expectedTotal };
+      }
+
+      return { ok: false, msg: lastFailMsg };
+    }
+
+    function completePlacement() {
+      if (state.placedBlocks.length === 0) {
+        SoundFX.playBump();
+        showToast('먼저 오른쪽 교구함에서 수모형을 캔버스에 놓아주세요!');
+        return;
+      }
+
+      const check = validateBoardPlacement();
+      if (!check.ok) {
+        SoundFX.playBump();
+        showToast(check.msg);
+        return;
+      }
+
+      const groups = computeColorGroupExpressions();
+      state.placementCompleted = true;
+      state.groupExpressions = groups;
+
+      const btnComplete = document.getElementById('btnCompletePlacement');
+      const btnCheck = document.getElementById('btnCheckAnswer');
+      const ansInput = document.getElementById('userAnswerInput');
+      const ansWrap = document.getElementById('answerInputWrap');
+      if (btnComplete) btnComplete.classList.add('hidden');
+      if (btnCheck) btnCheck.classList.remove('hidden');
+      if (ansInput) {
+        ansInput.disabled = false;
+        ansInput.focus();
+      }
+      if (ansWrap) {
+        ansWrap.classList.remove('opacity-60');
+        ansWrap.classList.add('ring-2', 'ring-amber-400');
+      }
+
+      SoundFX.playSnap();
+      renderAll();
+
+      const summaryLabels = groups.map(g => `${g.width} × ${g.height} = ${g.width * g.height}`).join(', ');
+      showToast(`딱 맞게 놓았어요! (${summaryLabels}) 이제 정답을 적어주세요!`);
+    }
+
+    function renderSummaryPanel() {
+      let c100 = 0, c10 = 0, c1 = 0, totalVal = 0;
+      for (const b of state.placedBlocks) {
+        totalVal += b.value;
+        if (b.type === '100') c100 += 1;
+        else if (b.type === '10h' || b.type === '10v') c10 += 1;
+        else if (b.type === '1') c1 += 1;
+      }
+
+      document.getElementById('count100Display').textContent = `${c100}개`;
+      document.getElementById('val100Display').textContent = `= ${c100 * 100}`;
+      document.getElementById('count10Display').textContent = `${c10}개`;
+      document.getElementById('val10Display').textContent = `= ${c10 * 10}`;
+      document.getElementById('count1Display').textContent = `${c1}개`;
+      document.getElementById('val1Display').textContent = `= ${c1}`;
+
+      document.getElementById('totalUnitsBadge').textContent = `합계: ${totalVal}`;
+    }
+
+    function checkAnswer() {
+      const prob = getCurrentProblem();
+      const check = validateBoardPlacement();
+      if (!check.ok) {
+        SoundFX.playBump();
+        showToast(check.msg);
+        return;
+      }
+
+      const { targetC, targetR, expectedTotal } = check;
+      const expectedAnswer = prob.op === 'mul' ? expectedTotal : targetR;
+
+      const rawInput = document.getElementById('userAnswerInput').value.trim();
+      if (rawInput === '') {
+        SoundFX.playBump();
+        showToast('정답 칸에 숫자를 적은 뒤 정답 확인하기를 눌러보세요!');
+        document.getElementById('userAnswerInput').focus();
+        return;
+      }
+
+      const numericAns = Number(rawInput);
+      if (numericAns !== expectedAnswer) {
+        SoundFX.playBump();
+        showToast(`수모형은 잘 놓았지만 정답이 조금 달라요. 전체 칸 수(${expectedTotal})를 다시 세어보세요!`);
+        return;
+      }
+
+      SoundFX.playSuccess();
+      const wrapper = document.getElementById('boardWrapper');
+      wrapper.classList.remove('animate-celebrate');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('animate-celebrate');
+
+      showToast(`정답이에요! ${targetC} × ${targetR} = ${expectedTotal} 완벽하게 이해했어요! 🎉`);
+      if (state.mode !== 'sandbox') {
+        document.getElementById('btnNextProblem').classList.remove('hidden');
+      }
+    }
+
+    function autoFillOneStep() {
+      const prob = getCurrentProblem();
+      let targetC = prob.a;
+      let targetR = prob.b;
+
+      const recSize = getRecommendedGridSize(prob);
+      if ((targetC > currentGridSize || targetR > currentGridSize || recSize > currentGridSize) && !state.gridExpanded) {
+        state.gridExpanded = true;
+        currentGridSize = Math.max(30, recSize);
+        updateGridExpandButtonUI(prob);
+        resizeCanvasToHost();
+        renderAll();
+        showToast(`힌트: ${currentGridSize}×${currentGridSize} 격자로 확장했어요!`);
+        return;
+      }
+
+      if (state.placedBlocks.length > 0) {
+        let bMaxR = 0, bMaxC = 0;
+        state.placedBlocks.forEach(b => {
+          bMaxR = Math.max(bMaxR, b.r + b.rows);
+          bMaxC = Math.max(bMaxC, b.c + b.cols);
+        });
+        if (bMaxC <= prob.b && bMaxR <= prob.a && (bMaxC > prob.a || bMaxR > prob.b)) {
+          targetC = prob.b;
+          targetR = prob.a;
+        }
+      } else if (
+        prob.a !== prob.b &&
+        ((state.vSplits.includes(prob.b) && !state.vSplits.includes(prob.a)) ||
+          (state.hSplits.includes(prob.a) && !state.hSplits.includes(prob.b)))
+      ) {
+        targetC = prob.b;
+        targetR = prob.a;
+      }
+
+      if (targetC > 10 && !state.vSplits.includes(10)) {
+        state.vSplits = [...new Set([...state.vSplits, 10])].sort((a, b) => a - b);
+        SoundFX.playSplitTick();
+        renderAll();
+        showToast('힌트: 가로 10칸 경계에 분할선을 그었어요!');
+        return;
+      }
+
+      if (targetR > 10 && !state.hSplits.includes(10)) {
+        state.hSplits = [...new Set([...state.hSplits, 10])].sort((a, b) => a - b);
+        SoundFX.playSplitTick();
+        renderAll();
+        showToast('힌트: 세로 10칸 경계에 분할선을 그었어요!');
+        return;
+      }
+
+      const occupied = Array.from({ length: currentGridSize }, () => Array(currentGridSize).fill(false));
+      for (const b of state.placedBlocks) {
+        for (let r = b.r; r < b.r + b.rows; r++) {
+          for (let c = b.c; c < b.c + b.cols; c++) {
+            if (r < currentGridSize && c < currentGridSize) occupied[r][c] = true;
+          }
+        }
+      }
+
+      const candidates = [
+        { type: '100', rows: 10, cols: 10 },
+        { type: '10h', rows: 1,  cols: 10 },
+        { type: '10v', rows: 10, cols: 1 },
+        { type: '1',   rows: 1,  cols: 1 }
+      ];
+
+      for (let r = 0; r < targetR; r++) {
+        for (let c = 0; c < targetC; c++) {
+          if (occupied[r][c]) continue;
+          for (const cand of candidates) {
+            if (r + cand.rows <= targetR && c + cand.cols <= targetC) {
+              let free = true;
+              for (let rr = r; rr < r + cand.rows; rr++) {
+                for (let cc = c; cc < c + cand.cols; cc++) {
+                  if (occupied[rr][cc]) { free = false; break; }
+                }
+                if (!free) break;
+              }
+              if (free) {
+                placeBlockAt(cand.type, r, c);
+                showToast(`힌트: ${BLOCK_SPECS[cand.type].name}을 한 개 놓았어요!`);
+                return;
+              }
+            }
+          }
+        }
+      }
+
+      document.getElementById('userAnswerInput').value = String(prob.op === 'mul' ? targetC * targetR : prob.b);
+      SoundFX.playSnap();
+      showToast('수모형과 정답 칸이 모두 채워졌어요! [정답 확인하기]를 눌러보세요.');
+    }
+
+    function selectTool(toolType) {
+      state.selectedTool = toolType;
+      document.querySelectorAll('.tool-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50/40', 'border-blue-500');
+        card.classList.add('border-slate-200', 'bg-white');
+      });
+      const activeCard = document.getElementById(`tool-${toolType}`);
+      if (activeCard) {
+        activeCard.classList.remove('border-slate-200', 'bg-white');
+        activeCard.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50/40', 'border-blue-500');
+      }
+      SoundFX.playSelect();
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      state.problemIdx = 0;
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.className = 'step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap';
+      });
+      const activeMap = {
+        step1: 'tabStep1',
+        step2: 'tabStep2',
+        step3: 'tabStep3',
+        sandbox: 'tabSandbox'
+      };
+      const activeBtn = document.getElementById(activeMap[newMode]);
+      if (activeBtn) {
+        activeBtn.className = 'step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap';
+      }
+      SoundFX.playSelect();
+      loadProblem();
+    }
+
+    function prevProblem() {
+      if (state.mode === 'sandbox') return;
+      const list = CURRICULUM[state.learner][state.mode];
+      state.problemIdx = (state.problemIdx - 1 + list.length) % list.length;
+      SoundFX.playSelect();
+      loadProblem();
+    }
+
+    function nextProblem() {
+      if (state.mode === 'sandbox') return;
+      const list = CURRICULUM[state.learner][state.mode];
+      state.problemIdx = (state.problemIdx + 1) % list.length;
+      SoundFX.playSelect();
+      loadProblem();
+    }
+
+    function switchLearner(name) {
+      state.learner = name;
+      state.problemIdx = 0;
+      const btnYohan = document.getElementById('btnUserYohan');
+      const btnYuna = document.getElementById('btnUserYuna');
+      if (name === 'yohan') {
+        btnYohan.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs whitespace-nowrap';
+        btnYuna.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/70 whitespace-nowrap';
+      } else {
+        btnYuna.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-pink-500 text-white shadow-2xs whitespace-nowrap';
+        btnYohan.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/70 whitespace-nowrap';
+      }
+      SoundFX.playSelect();
+      loadProblem();
+    }
+
+    function setSandboxOp(op) {
+      state.sandboxOp = op;
+      const btnMul = document.getElementById('sbOpMul');
+      const btnDiv = document.getElementById('sbOpDiv');
+      const sym = document.getElementById('sbOpSymbol');
+      const lblA = document.getElementById('sbLabelA');
+      const lblB = document.getElementById('sbLabelB');
+
+      if (op === 'mul') {
+        btnMul.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-2xs';
+        btnDiv.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200';
+        sym.textContent = '×';
+        lblA.textContent = '가로 (1~50)';
+        lblB.textContent = '세로 (1~50)';
+      } else {
+        btnDiv.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-2xs';
+        btnMul.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200';
+        sym.textContent = '÷';
+        lblA.textContent = '나누는 수(가로)';
+        lblB.textContent = '몫(세로)';
+      }
+      SoundFX.playSelect();
+    }
+
+    function applySandboxNumbers() {
+      const aVal = Math.max(1, Math.min(50, parseInt(document.getElementById('sbInputA').value, 10) || 1));
+      const bVal = Math.max(1, Math.min(50, parseInt(document.getElementById('sbInputB').value, 10) || 1));
+      document.getElementById('sbInputA').value = aVal;
+      document.getElementById('sbInputB').value = bVal;
+      state.sandboxA = aVal;
+      state.sandboxB = bVal;
+      SoundFX.playSnap();
+      loadProblem();
+      showToast('자유 탐구 문제 숫자를 적용했어요!');
+    }
+
+    function toggleRegionGuides() {
+      state.showRegionGuides = !state.showRegionGuides;
+      const badge = document.getElementById('guideStateText');
+      if (badge) {
+        badge.textContent = state.showRegionGuides ? 'ON' : 'OFF';
+        badge.className = state.showRegionGuides
+          ? 'text-[10px] bg-indigo-600 text-white px-1.5 rounded-full'
+          : 'text-[10px] bg-slate-400 text-white px-1.5 rounded-full';
+      }
+      SoundFX.playSelect();
+      renderCanvas();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      if (icon) icon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) SoundFX.playSelect();
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'rectangle-model-math-canvas.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        SoundFX.playSuccess();
+        showToast('HTML 파일이 다운로드되었어요!');
+      } catch (err) {
+        SoundFX.playBump();
+        showToast('파일 저장 중 오류가 발생했어요.');
+      }
+    }
+
+    function openGuideModal() {
+      const modal = document.getElementById('guideModal');
+      if (modal) modal.classList.remove('hidden');
+      SoundFX.playSelect();
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guideModal');
+      if (modal) modal.classList.add('hidden');
+      SoundFX.playSelect();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function renderAll() {
+      try {
+        renderCanvas();
+        renderSummaryPanel();
+      } catch (err) {
+        console.error('렌더링 오류:', err);
+      }
+    }
+
+    function initCanvasApp() {
+      try {
+        const canvas = document.getElementById('modelCanvas');
+        const host = document.getElementById('canvasHost');
+        if (canvas && !canvas.dataset.pointerBound) {
+          canvas.addEventListener('pointerdown', handleCanvasPointerDown);
+          canvas.dataset.pointerBound = '1';
+        }
+        if (host && typeof ResizeObserver !== 'undefined' && !host.dataset.resizeObserved) {
+          const ro = new ResizeObserver(() => {
+            resizeCanvasToHost();
+            renderAll();
+          });
+          ro.observe(host);
+          host.dataset.resizeObserved = '1';
+        }
+        selectTool(state.selectedTool);
+        loadProblem();
+        setTimeout(() => {
+          resizeCanvasToHost();
+          renderAll();
+        }, 40);
+      } catch (err) {
+        console.error('초기화 오류:', err);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvasToHost();
+      renderAll();
+    });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        resizeCanvasToHost();
+        renderAll();
+      }, 150);
+    });
+
+    window.addEventListener('DOMContentLoaded', initCanvasApp);
+
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      initCanvasApp();
+    }
+  </script>
+</body>
+</html>
