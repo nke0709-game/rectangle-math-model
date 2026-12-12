@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="사각형 모델" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <title>안녕! 곱셈·나눗셈 사각형 모델 & 수모형</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -118,7 +122,6 @@
         </div>
         <h1 class="text-sm lg:text-base font-black text-slate-800 tracking-tight whitespace-nowrap">
           안녕! <span class="hidden lg:inline">곱셈·나눗셈 </span><span class="text-blue-600">사각형 모델</span>
-          <span class="hidden sm:inline-block ml-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">iPad</span>
         </h1>
       </div>
 
@@ -157,17 +160,9 @@
 
     <!-- 우측 툴 버튼 -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="downloadStandaloneHtml()" title="HTML 파일로 저장"
-        class="px-2.5 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1 transition-all whitespace-nowrap">
-        <span>💾<span class="hidden lg:inline"> 저장</span></span>
-      </button>
       <button id="btnSound" onclick="toggleSound()" title="효과음 켜기/끄기"
         class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 border border-slate-200 transition-all">
         <span id="soundIcon" class="text-sm">🔊</span>
-      </button>
-      <button onclick="openGuideModal()"
-        class="px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center gap-1 transition-all whitespace-nowrap">
-        <span>💡<span class="hidden sm:inline"> 사용법</span></span>
       </button>
     </div>
   </header>
@@ -403,6 +398,13 @@
           <span>📘</span> 캔버스 사각형 모델 & 수모형 사용법
         </h2>
         <button onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+      <div class="flex items-center gap-3 p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+        <img id="guideAppIconPreview" alt="아이패드 홈 화면 아이콘" class="w-14 h-14 rounded-2xl shadow-md border border-blue-200 shrink-0" />
+        <div class="text-xs text-slate-700 leading-snug">
+          <div class="font-black text-indigo-900 mb-0.5">📱 아이패드 홈 화면 바로가기 연동됨</div>
+          Safari 상단 <strong>공유(□↑) → '홈 화면에 추가'</strong>를 누르면 왼쪽 아이콘과 <strong>'사각형 모델'</strong> 이름으로 바로 실행됩니다.
+        </div>
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100">
@@ -2137,8 +2139,73 @@
       }
     }
 
+    // 아이패드 홈 화면 바로가기용 PNG 아이콘 자동 생성 및 연동
+    function applyAppleTouchIcon() {
+      try {
+        const size = 512;
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = size;
+        iconCanvas.height = size;
+        const ctx = iconCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#2563eb');
+        bgGrad.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        drawRoundRect(ctx, 74, 74, 364, 364, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        drawRoundRect(ctx, 98, 98, 196, 196, 20);
+        ctx.fillStyle = '#f97316';
+        ctx.fill();
+
+        drawRoundRect(ctx, 308, 98, 106, 196, 18);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fill();
+
+        drawRoundRect(ctx, 98, 308, 196, 106, 18);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+
+        drawRoundRect(ctx, 308, 308, 106, 106, 18);
+        ctx.fillStyle = '#eab308';
+        ctx.fill();
+
+        ctx.save();
+        ctx.setLineDash([12, 8]);
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(301, 84);
+        ctx.lineTo(301, 428);
+        ctx.moveTo(84, 301);
+        ctx.lineTo(428, 301);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 78px "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×÷', 196, 204);
+
+        const pngDataUrl = iconCanvas.toDataURL('image/png');
+        const iconLink = document.getElementById('appleTouchIcon');
+        const previewImg = document.getElementById('guideAppIconPreview');
+        if (iconLink) iconLink.href = pngDataUrl;
+        if (previewImg) previewImg.src = pngDataUrl;
+      } catch (err) {
+        console.error('아이콘 연동 오류:', err);
+      }
+    }
+
     function initCanvasApp() {
       try {
+        applyAppleTouchIcon();
         const canvas = document.getElementById('modelCanvas');
         const host = document.getElementById('canvasHost');
         if (canvas && !canvas.dataset.pointerBound) {
