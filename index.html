@@ -62,20 +62,38 @@
     }
 
     .block-10h {
-      background: linear-gradient(180deg, #3b9eff 0%, #1570d6 100%);
-      border: 1.5px solid #0c4d9c;
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 1.5px solid #14532d;
       background-image:
-        linear-gradient(to right, rgba(12, 77, 156, 0.4) 1px, transparent 1px),
-        linear-gradient(180deg, #3b9eff 0%, #1570d6 100%);
+        linear-gradient(to right, rgba(20, 83, 45, 0.45) 1px, transparent 1px),
+        linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       border-radius: 3px;
     }
 
     .block-10v {
-      background: linear-gradient(90deg, #3b9eff 0%, #1570d6 100%);
-      border: 1.5px solid #0c4d9c;
+      background: linear-gradient(90deg, #22c55e 0%, #15803d 100%);
+      border: 1.5px solid #14532d;
       background-image:
-        linear-gradient(to bottom, rgba(12, 77, 156, 0.4) 1px, transparent 1px),
-        linear-gradient(90deg, #3b9eff 0%, #1570d6 100%);
+        linear-gradient(to bottom, rgba(20, 83, 45, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, #22c55e 0%, #15803d 100%);
+      border-radius: 3px;
+    }
+
+    .block-5h {
+      background: linear-gradient(180deg, #a3e635 0%, #65a30d 100%);
+      border: 1.5px solid #3f6212;
+      background-image:
+        linear-gradient(to right, rgba(63, 98, 18, 0.45) 1px, transparent 1px),
+        linear-gradient(180deg, #a3e635 0%, #65a30d 100%);
+      border-radius: 3px;
+    }
+
+    .block-5v {
+      background: linear-gradient(90deg, #a3e635 0%, #65a30d 100%);
+      border: 1.5px solid #3f6212;
+      background-image:
+        linear-gradient(to bottom, rgba(63, 98, 18, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, #a3e635 0%, #65a30d 100%);
       border-radius: 3px;
     }
 
@@ -99,6 +117,20 @@
 
     .animate-celebrate {
       animation: celebrateBounce 0.55s ease-in-out 2;
+    }
+
+    /* 주사위 굴리기 모션 애니메이션 */
+    @keyframes diceRollSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-18deg) scale(1.25) translateY(-2px); }
+      45% { transform: rotate(190deg) scale(1.3) translateY(-4px); }
+      70% { transform: rotate(330deg) scale(1.15) translateY(-1px); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .animate-dice-roll {
+      display: inline-block;
+      animation: diceRollSpin 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -141,19 +173,27 @@
     <!-- 단계 및 자유 탐구 탭 -->
     <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar">
       <button id="tabStep1" onclick="setMode('step1')"
-        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap">
-        STEP 1 · 기초 개념
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap">
+        STEP 1 · (두)×(한)
       </button>
       <button id="tabStep2" onclick="setMode('step2')"
-        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
-        STEP 2 · 4분면 모델
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 2 · (한)×(두)
       </button>
       <button id="tabStep3" onclick="setMode('step3')"
-        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
-        STEP 3 · 나눗셈 원리
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 3 · (두)×(두)
+      </button>
+      <button id="tabStep4" onclick="setMode('step4')"
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 4 · (두)÷(한)
+      </button>
+      <button id="tabStep5" onclick="setMode('step5')"
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        STEP 5 · (세)÷(두)
       </button>
       <button id="tabSandbox" onclick="setMode('sandbox')"
-        class="step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        class="step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
         ✏️ 자유 탐구
       </button>
     </nav>
@@ -175,70 +215,73 @@
       <div class="w-full flex flex-wrap items-center justify-between gap-1.5 px-1 mb-1 z-10 shrink-0">
         <div class="flex items-center gap-1.5">
           <span id="stepBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-extrabold whitespace-nowrap">
-            STEP 01 · 기초 개념
+            STEP 1 · 두 자리 수 × 한 자리 수
           </span>
-          <div id="problemNav" class="flex items-center gap-1 bg-blue-950/35 px-1.5 py-0.5 rounded-full">
-            <button onclick="prevProblem()" class="w-6 h-6 rounded-full hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center">◀</button>
-            <span id="problemCounter" class="text-xs font-extrabold text-white px-1">1 / 4</span>
-            <button onclick="nextProblem()" class="w-6 h-6 rounded-full hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center">▶</button>
+          <div id="problemNav" class="flex items-center gap-1.5 bg-blue-950/35 px-2 py-1 rounded-full">
+            <button id="btnRollDice" onclick="rollDiceProblem()"
+              class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-amber-950 font-black text-sm flex items-center gap-1.5 shadow-md border border-amber-300 transition-all cursor-pointer whitespace-nowrap">
+              <span id="diceIconSpan" class="inline-block">🎲</span>
+              <span>다른 문제</span>
+            </button>
+            <button onclick="openCustomProblemModal()"
+              class="px-3.5 py-1.5 rounded-full bg-white hover:bg-blue-50 active:scale-95 text-blue-900 font-black text-sm flex items-center gap-1.5 shadow-md border border-blue-200 transition-all cursor-pointer whitespace-nowrap">
+              <span>✍️</span>
+              <span>직접 문제 내기</span>
+            </button>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span id="divisionRemainingBadge" class="hidden bg-amber-400 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-2xs whitespace-nowrap">
-            목표 수모형: 48
-          </span>
           <button id="btnGridExpand" onclick="toggleGridExpansion()"
             class="hidden px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-amber-100 active:scale-95 text-blue-900 font-black text-xs shadow-2xs border border-blue-200 flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap">
             <span>🔍 50×50 격자로 보기</span>
           </button>
-          <span class="hidden xl:inline-block text-[11px] font-bold text-blue-100 bg-blue-950/30 px-2.5 py-0.5 rounded-full">
-            ✂️ 위·왼쪽 눈금 드래그/터치로 분할 · 수모형 드래그 이동/탭 삭제
-          </span>
-        </div>
-      </div>
-
-      <!-- 문제 수식 & 정답 입력 / 놓음 완료 위 영역 안내 버튼 -->
-      <div class="w-full px-1 mb-1 z-10 shrink-0 flex items-center justify-between gap-2">
-        <div class="inline-flex items-center gap-2.5 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-2xl shadow-md border-2 border-blue-200">
-          <div id="equationCardMain" class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">
-            4 × 13 = <span class="text-blue-600">?</span>
-          </div>
-          <div id="answerInputWrap" class="flex items-center gap-1.5 bg-blue-50/80 px-2 py-1 rounded-xl border border-blue-300 opacity-60 transition-all">
-            <span class="text-xs font-extrabold text-slate-600 whitespace-nowrap">정답:</span>
-            <input id="userAnswerInput" type="number" inputmode="numeric" placeholder="?" disabled
-              onkeydown="if(event.key==='Enter') checkAnswer()"
-              class="w-16 text-center font-black text-base text-blue-700 bg-white rounded-lg border border-blue-200 py-0.5 focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400" />
-          </div>
-        </div>
-
-        <!-- 놓음 완료 버튼 바로 위 영역 안내 버튼 -->
-        <div class="flex flex-col items-end gap-1 pr-1 sm:pr-3 shrink-0">
           <button id="btnToggleGuides" onclick="toggleRegionGuides()"
             class="px-2.5 py-1 rounded-full bg-white/95 hover:bg-indigo-50 active:scale-95 text-indigo-800 border border-indigo-200 text-[11px] font-black shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
             <span>📐 영역 안내</span>
             <span id="guideStateText" class="text-[10px] bg-indigo-600 text-white px-1.5 rounded-full">ON</span>
           </button>
+        </div>
+      </div>
 
-          <button id="btnCompletePlacement" onclick="completePlacement()"
-            class="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg border-2 border-white flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
-            <span>✅ 놓음 완료</span>
-          </button>
-          <button id="btnCheckAnswer" onclick="checkAnswer()"
-            class="hidden px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-black text-xs sm:text-sm shadow-lg border-2 border-white flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
-            <span>✅ 정답 확인하기</span>
-          </button>
+      <!-- 문제 수식 & 정답 입력 / 사각형 모델 오른쪽 위 목표 수모형 -->
+      <div class="w-full px-1 mb-1 z-10 shrink-0 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-2.5 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-2xl shadow-md border-2 border-blue-200">
+            <div id="equationCardMain" class="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">
+              4 × 13 = <span class="text-blue-600">?</span>
+            </div>
+            <div id="answerInputWrap" class="flex items-center gap-1.5 bg-blue-50/80 px-2 py-1 rounded-xl border border-blue-300 opacity-60 transition-all">
+              <span class="text-xs font-extrabold text-slate-600 whitespace-nowrap">정답:</span>
+              <input id="userAnswerInput" type="number" inputmode="numeric" placeholder="?" disabled
+                onkeydown="if(event.key==='Enter') checkAnswer()"
+                class="w-16 text-center font-black text-base text-blue-700 bg-white rounded-lg border border-blue-200 py-0.5 focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+            <div id="remainderInputWrap" class="hidden flex items-center gap-1 bg-amber-50/90 px-2 py-1 rounded-xl border border-amber-300">
+              <span class="text-xs font-extrabold text-amber-700 whitespace-nowrap">나머지:</span>
+              <input id="userRemainderInput" type="number" inputmode="numeric" placeholder="0" disabled
+                onkeydown="if(event.key==='Enter') checkAnswer()"
+                class="w-14 text-center font-black text-base text-amber-700 bg-white rounded-lg border border-amber-200 py-0.5 focus:outline-none focus:border-amber-500 disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 사각형 모델 오른쪽 바로 위: 목표 수모형 (나눗셈 전용) -->
+        <div class="flex items-center justify-end pr-1 sm:pr-3 shrink-0">
+          <span id="divisionRemainingBadge" class="hidden bg-gradient-to-r from-amber-400 to-orange-500 text-white text-sm sm:text-base font-black px-3.5 py-1.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap tracking-tight">
+            🎯 목표 수모형: 48
+          </span>
         </div>
       </div>
 
       <!-- 반응형 캔버스 컨테이너 -->
-      <div id="canvasHost" class="w-full flex-1 min-h-[280px] flex items-center justify-center relative overflow-hidden">
+      <div id="canvasHost" class="w-full flex-1 min-h-[280px] flex items-start justify-start relative overflow-auto p-1">
         <canvas id="modelCanvas"></canvas>
       </div>
     </section>
 
     <!-- 우측 집계 및 수모형 교구함 패널 -->
-    <aside class="w-full md:w-[300px] lg:w-[345px] bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between p-2.5 sm:p-3 shrink-0 overflow-y-auto no-scrollbar">
+    <aside class="w-full md:w-[300px] lg:w-[345px] bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-start p-2.5 sm:p-3 shrink-0 overflow-y-auto no-scrollbar">
       <div class="space-y-2.5">
 
         <div id="sandboxControls" class="hidden bg-emerald-50/70 p-2 rounded-xl border border-emerald-200 space-y-1.5">
@@ -248,14 +291,14 @@
           </div>
           <div class="flex items-center gap-1.5">
             <div class="flex-1">
-              <label id="sbLabelA" class="block text-[10px] font-bold text-slate-600 mb-0.5">가로 (1~50)</label>
-              <input id="sbInputA" type="number" min="1" max="50" value="4"
+              <label id="sbLabelA" class="block text-[10px] font-bold text-slate-600 mb-0.5">가로 (1~99)</label>
+              <input id="sbInputA" type="number" min="1" max="99" value="4"
                 class="w-full px-2 py-1 rounded-lg border border-slate-300 font-black text-center text-sm text-slate-800 bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <span id="sbOpSymbol" class="text-base font-black text-slate-400 pt-3.5">×</span>
             <div class="flex-1">
-              <label id="sbLabelB" class="block text-[10px] font-bold text-slate-600 mb-0.5">세로 (1~50)</label>
-              <input id="sbInputB" type="number" min="1" max="50" value="13"
+              <label id="sbLabelB" class="block text-[10px] font-bold text-slate-600 mb-0.5">세로 (1~99)</label>
+              <input id="sbInputB" type="number" min="1" max="99" value="13"
                 class="w-full px-2 py-1 rounded-lg border border-slate-300 font-black text-center text-sm text-slate-800 bg-white focus:outline-none focus:border-blue-500" />
             </div>
             <button onclick="applySandboxNumbers()"
@@ -283,13 +326,13 @@
               <div id="val100Display" class="text-[10px] font-bold text-orange-600/80">= 0</div>
             </div>
 
-            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-1.5 text-center">
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-1.5 text-center">
               <div class="flex items-center justify-center gap-1">
-                <span class="w-2 h-2 rounded-xs bg-blue-500 inline-block"></span>
-                <span class="text-[11px] font-bold text-blue-800">십 모형</span>
+                <span class="w-2 h-2 rounded-xs bg-emerald-500 inline-block"></span>
+                <span class="text-[11px] font-bold text-emerald-800">십 모형</span>
               </div>
-              <div id="count10Display" class="text-sm lg:text-base font-black text-blue-700">0개</div>
-              <div id="val10Display" class="text-[10px] font-bold text-blue-600/80">= 0</div>
+              <div id="count10Display" class="text-sm lg:text-base font-black text-emerald-700">0개</div>
+              <div id="val10Display" class="text-[10px] font-bold text-emerald-600/80">= 0</div>
             </div>
 
             <div class="bg-yellow-50/80 border border-yellow-200 rounded-xl p-1.5 text-center">
@@ -303,7 +346,7 @@
           </div>
         </div>
 
-        <!-- 수모형 교구함 -->
+        <!-- 수모형 교구함 (실제 비율 적용) -->
         <div class="bg-slate-50/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-700 flex items-center gap-1">
@@ -319,10 +362,10 @@
             <div id="tool-100"
                  onpointerdown="handleTrayPointerDown(event, '100')"
                  style="touch-action: none;"
-                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 shadow-2xs transition-all">
-              <div class="w-7 h-7 block-100 shrink-0 pointer-events-none" style="background-size: 2.8px 2.8px;"></div>
-              <div class="pointer-events-none min-w-0">
-                <div class="text-xs font-black text-slate-800 leading-tight truncate">백 모형</div>
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 shadow-2xs transition-all">
+              <div class="w-[60px] h-[60px] block-100 shrink-0 pointer-events-none" style="background-size: 6px 6px;"></div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">백 모형</div>
                 <div class="text-[10px] font-extrabold text-orange-600">100 (10×10)</div>
               </div>
             </div>
@@ -330,65 +373,151 @@
             <div id="tool-10h"
                  onpointerdown="handleTrayPointerDown(event, '10h')"
                  style="touch-action: none;"
-                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 shadow-2xs transition-all">
-              <div class="w-8 h-2.5 block-10h shrink-0 pointer-events-none" style="background-size: 3.2px 100%;"></div>
-              <div class="pointer-events-none min-w-0">
-                <div class="text-xs font-black text-slate-800 leading-tight truncate">가로 십 모형</div>
-                <div class="text-[10px] font-extrabold text-blue-600">10 (10×1)</div>
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-500 shadow-2xs transition-all">
+              <div class="h-[60px] flex items-center justify-center pointer-events-none">
+                <div class="w-[60px] h-[8px] block-10h shrink-0" style="background-size: 6px 100%;"></div>
+              </div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">가로 십 모형</div>
+                <div class="text-[10px] font-extrabold text-emerald-600">10 (10×1)</div>
               </div>
             </div>
 
             <div id="tool-10v"
                  onpointerdown="handleTrayPointerDown(event, '10v')"
                  style="touch-action: none;"
-                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 shadow-2xs transition-all">
-              <div class="w-2.5 h-7 block-10v shrink-0 pointer-events-none" style="background-size: 100% 2.8px;"></div>
-              <div class="pointer-events-none min-w-0">
-                <div class="text-xs font-black text-slate-800 leading-tight truncate">세로 십 모형</div>
-                <div class="text-[10px] font-extrabold text-blue-600">10 (1×10)</div>
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-500 shadow-2xs transition-all">
+              <div class="h-[60px] flex items-center justify-center pointer-events-none">
+                <div class="w-[8px] h-[60px] block-10v shrink-0" style="background-size: 100% 6px;"></div>
+              </div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">세로 십 모형</div>
+                <div class="text-[10px] font-extrabold text-emerald-600">10 (1×10)</div>
+              </div>
+            </div>
+
+            <div id="tool-5h"
+                 onpointerdown="handleTrayPointerDown(event, '5h')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-lime-500 shadow-2xs transition-all">
+              <div class="h-[40px] flex items-center justify-center pointer-events-none">
+                <div class="w-[30px] h-[8px] block-5h shrink-0" style="background-size: 6px 100%;"></div>
+              </div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">가로 오 모형</div>
+                <div class="text-[10px] font-extrabold text-lime-700">5 (5×1)</div>
+              </div>
+            </div>
+
+            <div id="tool-5v"
+                 onpointerdown="handleTrayPointerDown(event, '5v')"
+                 style="touch-action: none;"
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-lime-500 shadow-2xs transition-all">
+              <div class="h-[40px] flex items-center justify-center pointer-events-none">
+                <div class="w-[8px] h-[30px] block-5v shrink-0" style="background-size: 100% 6px;"></div>
+              </div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">세로 오 모형</div>
+                <div class="text-[10px] font-extrabold text-lime-700">5 (1×5)</div>
               </div>
             </div>
 
             <div id="tool-1"
                  onpointerdown="handleTrayPointerDown(event, '1')"
                  style="touch-action: none;"
-                 class="tool-card cursor-grab active:cursor-grabbing flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-yellow-500 shadow-2xs transition-all">
-              <div class="w-5 h-5 block-1 shrink-0 pointer-events-none"></div>
-              <div class="pointer-events-none min-w-0">
-                <div class="text-xs font-black text-slate-800 leading-tight truncate">일 모형</div>
+                 class="tool-card cursor-grab active:cursor-grabbing flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 border-slate-200 bg-white hover:border-yellow-500 shadow-2xs transition-all">
+              <div class="h-[40px] flex items-center justify-center pointer-events-none">
+                <div class="w-[8px] h-[8px] block-1 shrink-0"></div>
+              </div>
+              <div class="pointer-events-none text-center">
+                <div class="text-xs font-black text-slate-800 leading-tight">일 모형</div>
                 <div class="text-[10px] font-extrabold text-yellow-600">1 (1×1)</div>
               </div>
             </div>
           </div>
         </div>
 
-      </div>
-
-      <div class="pt-2 mt-2 border-t border-slate-100 space-y-1.5">
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="clearSplits()"
-            class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-rose-200 transition-all">
-            <span>✂️ 분할선 지우기</span>
+        <div class="pt-3 mt-3 border-t border-slate-100 space-y-2">
+          <!-- 수모형 교구함 아래: 놓음 완료 / 정답 확인하기 -->
+          <button id="btnCompletePlacement" onclick="completePlacement()"
+            class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-sm shadow-md border-2 border-emerald-400 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+            <span>✅ 놓음 완료</span>
           </button>
+          <button id="btnCheckAnswer" onclick="checkAnswer()"
+            class="hidden w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-black text-sm shadow-md border-2 border-amber-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+            <span>✅ 정답 확인하기</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btnSplitToggle" onclick="toggleSplitsAndBadges()"
+              class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-rose-200 transition-all">
+              <span>✂️ 분할선 보기</span>
+            </button>
+            <button onclick="autoFillOneStep()"
+              class="py-2.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs transition-all">
+              <span>✨ 힌트</span>
+            </button>
+          </div>
+
           <button onclick="resetBoard()"
-            class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-all">
+            class="w-full py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-all">
             <span>🔄 수모형 비우기</span>
+          </button>
+
+          <button id="btnNextProblem" onclick="rollDiceProblem()"
+            class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs shadow-xs transition-all">
+            🎲 다른 문제 풀기
           </button>
         </div>
 
-        <button onclick="autoFillOneStep()"
-          class="w-full py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs transition-all">
-          <span>✨ 힌트 (분할선/수모형 1단계 도움)</span>
-        </button>
-
-        <button id="btnNextProblem" onclick="nextProblem()"
-          class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs shadow-xs transition-all">
-          🎉 다음 문제로 넘어가기 ▶
-        </button>
       </div>
     </aside>
 
   </main>
+
+  <!-- 직접 문제 내기 모달 -->
+  <div id="customProblemModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
+          <span>✍️</span> 직접 문제 내기
+        </h2>
+        <button onclick="closeCustomProblemModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="cpOpMul" onclick="setCustomOp('mul')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-2xs">곱셈 (×)</button>
+        <button id="cpOpDiv" onclick="setCustomOp('div')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 border border-slate-200">나눗셈 (÷)</button>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <div class="flex-1">
+          <label id="cpLabelA" class="block text-xs font-bold text-slate-600 mb-1">가로 (앞 숫자)</label>
+          <input id="cpInputA" type="number" inputmode="numeric" min="1" max="999" value="12"
+            class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 font-black text-center text-lg text-slate-800 focus:outline-none focus:border-blue-500" />
+        </div>
+        <span id="cpOpSymbol" class="text-2xl font-black text-blue-600 pb-2">×</span>
+        <div class="flex-1">
+          <label id="cpLabelB" class="block text-xs font-bold text-slate-600 mb-1">세로 (뒷 숫자)</label>
+          <input id="cpInputB" type="number" inputmode="numeric" min="1" max="99" value="4"
+            class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 font-black text-center text-lg text-slate-800 focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+
+      <p id="cpHintText" class="text-[11px] font-bold text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100">
+        예: 12 × 4 = ? 형태로 문제가 만들어집니다.
+      </p>
+
+      <div class="flex gap-2">
+        <button onclick="closeCustomProblemModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+          취소
+        </button>
+        <button onclick="applyCustomProblem()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-xs">
+          문제 시작하기
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 사용법 모달 -->
   <div id="guideModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -433,56 +562,15 @@
 
   <script>
     const BASE_GRID_SIZE = 20;
-    const MAX_ALLOWED_GRID_SIZE = 60;
+    const MAX_ALLOWED_GRID_SIZE = 100;
     let currentGridSize = BASE_GRID_SIZE;
-
-    const CURRICULUM = {
-      yohan: {
-        step1: [
-          { op: 'mul', a: 4, b: 13, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 6, b: 14, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 3, b: 17, label: 'STEP 1 · 한 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 5, b: 16, label: 'STEP 1 · 한 자릿수 × 두 자릿수' }
-        ],
-        step2: [
-          { op: 'mul', a: 12, b: 13, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 14, b: 15, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 11, b: 16, label: 'STEP 2 · 두 자릿수 × 두 자릿수' },
-          { op: 'mul', a: 13, b: 14, label: 'STEP 2 · 두 자릿수 × 두 자릿수' }
-        ],
-        step3: [
-          { op: 'div', a: 4,  b: 12, label: 'STEP 3 · 나눗셈 원리 (48 ÷ 4)' },
-          { op: 'div', a: 11, b: 12, label: 'STEP 3 · 나눗셈 원리 (132 ÷ 11)' },
-          { op: 'div', a: 12, b: 13, label: 'STEP 3 · 나눗셈 원리 (156 ÷ 12)' },
-          { op: 'div', a: 14, b: 12, label: 'STEP 3 · 나눗셈 원리 (168 ÷ 14)' }
-        ]
-      },
-      yuna: {
-        step1: [
-          { op: 'mul', a: 2, b: 12, label: '유나 STEP 1 · 묶음 곱셈' },
-          { op: 'mul', a: 3, b: 11, label: '유나 STEP 1 · 묶음 곱셈' },
-          { op: 'mul', a: 2, b: 14, label: '유나 STEP 1 · 묶음 곱셈' },
-          { op: 'mul', a: 4, b: 11, label: '유나 STEP 1 · 묶음 곱셈' }
-        ],
-        step2: [
-          { op: 'mul', a: 11, b: 11, label: '유나 STEP 2 · 4분면 모델' },
-          { op: 'mul', a: 11, b: 12, label: '유나 STEP 2 · 4분면 모델' },
-          { op: 'mul', a: 12, b: 12, label: '유나 STEP 2 · 4분면 모델' },
-          { op: 'mul', a: 12, b: 13, label: '유나 STEP 2 · 4분면 모델' }
-        ],
-        step3: [
-          { op: 'div', a: 2, b: 12, label: '유나 STEP 3 · 똑같이 나누기' },
-          { op: 'div', a: 3, b: 11, label: '유나 STEP 3 · 똑같이 나누기' },
-          { op: 'div', a: 3, b: 12, label: '유나 STEP 3 · 똑같이 나누기' },
-          { op: 'div', a: 4, b: 11, label: '유나 STEP 3 · 똑같이 나누기' }
-        ]
-      }
-    };
 
     const BLOCK_SPECS = {
       '100': { rows: 10, cols: 10, value: 100, name: '백 모형(100)' },
       '10h': { rows: 1,  cols: 10, value: 10,  name: '가로 십 모형(10)' },
       '10v': { rows: 10, cols: 1,  value: 10,  name: '세로 십 모형(10)' },
+      '5h':  { rows: 1,  cols: 5,  value: 5,   name: '가로 오 모형(5)' },
+      '5v':  { rows: 5,  cols: 1,  value: 5,   name: '세로 오 모형(5)' },
       '1':   { rows: 1,  cols: 1,  value: 1,   name: '일 모형(1)' }
     };
 
@@ -490,9 +578,11 @@
       learner: 'yohan',
       mode: 'step1',
       problemIdx: 0,
+      currentProblem: null,
       sandboxOp: 'mul',
       sandboxA: 4,
       sandboxB: 13,
+      sandboxRem: 0,
       selectedTool: '10h',
       showRegionGuides: true,
       soundEnabled: true,
@@ -502,6 +592,8 @@
       vSplits: [],
       hSplits: [],
       placementCompleted: false,
+      showSplitExpressions: false,
+      splitViewStep: 0, // 0: 숨김, 1: 덩어리 분할식, 2: 가로 기준 정답(세로) 강조
       groupExpressions: [],
       layout: {
         canvasW: 600,
@@ -572,31 +664,217 @@
       playSplitTick() { this.tone(780, 0.05, 'sine', 0.1); },
       playRemove() { this.tone(330, 0.08, 'sine', 0.11); },
       playBump() { this.tone(180, 0.13, 'sawtooth', 0.09); },
+      playDiceRoll() {
+        const freqs = [340, 480, 390, 560, 440, 620];
+        freqs.forEach((f, idx) => {
+          this.tone(f, 0.045, 'triangle', 0.11, idx * 0.055);
+        });
+        this.tone(784, 0.12, 'sine', 0.15, 0.36);
+      },
       playSuccess() {
-        this.tone(523.25, 0.12, 'triangle', 0.15, 0);
-        this.tone(659.25, 0.12, 'triangle', 0.15, 0.09);
-        this.tone(783.99, 0.14, 'triangle', 0.16, 0.18);
-        this.tone(1046.50, 0.28, 'triangle', 0.18, 0.28);
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          this.tone(f, 0.14, 'triangle', 0.15, idx * 0.09);
+        });
       }
     };
 
+    let customOp = 'mul';
+
+    function openCustomProblemModal() {
+      const prob = getCurrentProblem();
+      setCustomOp(prob.op || 'mul');
+      if (prob.op === 'div') {
+        document.getElementById('cpInputA').value = prob.a * prob.b + (prob.rem || 0);
+        document.getElementById('cpInputB').value = prob.a;
+      } else {
+        document.getElementById('cpInputA').value = prob.a;
+        document.getElementById('cpInputB').value = prob.b;
+      }
+      document.getElementById('customProblemModal').classList.remove('hidden');
+      SoundFX.playSelect();
+    }
+
+    function closeCustomProblemModal() {
+      document.getElementById('customProblemModal').classList.add('hidden');
+      SoundFX.playSelect();
+    }
+
+    function setCustomOp(op) {
+      customOp = op;
+      const btnMul = document.getElementById('cpOpMul');
+      const btnDiv = document.getElementById('cpOpDiv');
+      const sym = document.getElementById('cpOpSymbol');
+      const lblA = document.getElementById('cpLabelA');
+      const lblB = document.getElementById('cpLabelB');
+      const hint = document.getElementById('cpHintText');
+
+      if (op === 'mul') {
+        btnMul.className = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-2xs';
+        btnDiv.className = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 border border-slate-200';
+        sym.textContent = '×';
+        lblA.textContent = '가로 (앞 숫자)';
+        lblB.textContent = '세로 (뒷 숫자)';
+        hint.textContent = '예: 12 × 4 = ? 형태로 문제가 만들어집니다.';
+      } else {
+        btnDiv.className = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-2xs';
+        btnMul.className = 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 border border-slate-200';
+        sym.textContent = '÷';
+        lblA.textContent = '나누어지는 수';
+        lblB.textContent = '나누는 수(가로)';
+        hint.textContent = '나누어떨어지지 않는 수도 가능해요! (예: 13 ÷ 4 → 몫 3, 나머지 1)';
+      }
+      SoundFX.playSelect();
+    }
+
+    function applyCustomProblem() {
+      const rawA = Math.max(1, parseInt(document.getElementById('cpInputA').value, 10) || 1);
+      const rawB = Math.max(1, Math.min(99, parseInt(document.getElementById('cpInputB').value, 10) || 1));
+
+      if (customOp === 'mul') {
+        const aVal = Math.min(99, rawA);
+        const bVal = Math.min(99, rawB);
+        state.currentProblem = {
+          op: 'mul',
+          a: aVal,
+          b: bVal,
+          rem: 0,
+          label: '✍️ 직접 만든 문제'
+        };
+        if (state.mode === 'sandbox') {
+          state.sandboxOp = 'mul';
+          state.sandboxA = aVal;
+          state.sandboxB = bVal;
+          state.sandboxRem = 0;
+          document.getElementById('sbInputA').value = aVal;
+          document.getElementById('sbInputB').value = bVal;
+        }
+        closeCustomProblemModal();
+        SoundFX.playSnap();
+        loadProblem();
+        showToast(`직접 만든 문제: ${aVal} × ${bVal} = ?`);
+      } else {
+        const divisor = rawB;
+        const dividend = Math.max(divisor, rawA);
+        const quotient = Math.floor(dividend / divisor);
+        const rem = dividend % divisor;
+        if (quotient > 99) {
+          SoundFX.playBump();
+          showToast(`몫(${quotient})이 99를 넘어요! 더 큰 수로 나누어 보세요.`);
+          return;
+        }
+        state.currentProblem = {
+          op: 'div',
+          a: divisor,
+          b: quotient,
+          rem,
+          label: '✍️ 직접 만든 문제'
+        };
+        if (state.mode === 'sandbox') {
+          state.sandboxOp = 'div';
+          state.sandboxA = divisor;
+          state.sandboxB = quotient;
+          state.sandboxRem = rem;
+          document.getElementById('sbInputA').value = dividend;
+          document.getElementById('sbInputB').value = divisor;
+        }
+        closeCustomProblemModal();
+        SoundFX.playSnap();
+        loadProblem();
+        if (rem > 0) {
+          showToast(`직접 만든 문제: ${dividend} ÷ ${divisor} (몫과 나머지 구하기)`);
+        } else {
+          showToast(`직접 만든 문제: ${dividend} ÷ ${divisor} = ?`);
+        }
+      }
+    }
+
+    function rollDiceProblem() {
+      if (state.mode === 'sandbox') return;
+      const diceEl = document.getElementById('diceIconSpan');
+      if (diceEl) {
+        diceEl.classList.remove('animate-dice-roll');
+        void diceEl.offsetWidth;
+        diceEl.classList.add('animate-dice-roll');
+      }
+      SoundFX.playDiceRoll();
+
+      setTimeout(() => {
+        state.currentProblem = generateDiceProblem(state.mode);
+        loadProblem();
+        const p = state.currentProblem;
+        if (p.op === 'mul') {
+          showToast(`🎲 새 문제: ${p.a} × ${p.b} = ?`);
+        } else {
+          showToast(`🎲 새 문제: ${p.a * p.b} ÷ ${p.a} = ?`);
+        }
+      }, 280);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateDiceProblem(mode) {
+      const isYuna = state.learner === 'yuna';
+      if (mode === 'step1') {
+        const a = isYuna ? randInt(11, 15) : randInt(11, 19);
+        const b = isYuna ? randInt(2, 5) : randInt(2, 9);
+        return { op: 'mul', a, b, rem: 0, label: 'STEP 1 · 두 자리 수 × 한 자리 수' };
+      }
+      if (mode === 'step2') {
+        const a = isYuna ? randInt(2, 5) : randInt(2, 9);
+        const b = isYuna ? randInt(11, 15) : randInt(11, 19);
+        return { op: 'mul', a, b, rem: 0, label: 'STEP 2 · 한 자리 수 × 두 자리 수' };
+      }
+      if (mode === 'step3') {
+        const a = isYuna ? randInt(11, 14) : randInt(11, 19);
+        const b = isYuna ? randInt(11, 14) : randInt(11, 19);
+        return { op: 'mul', a, b, rem: 0, label: 'STEP 3 · 두 자리 수 × 두 자리 수' };
+      }
+      if (mode === 'step4') {
+        let a, b;
+        do {
+          a = isYuna ? randInt(2, 5) : randInt(2, 9);
+          const maxQ = Math.min(19, Math.floor(99 / a));
+          b = randInt(10, Math.max(10, maxQ));
+        } while (a * b < 10 || a * b > 99);
+        return { op: 'div', a, b, rem: 0, label: 'STEP 4 · 두 자리 수 ÷ 한 자리 수' };
+      }
+      if (mode === 'step5') {
+        let a, b;
+        do {
+          a = isYuna ? randInt(10, 14) : randInt(11, 19);
+          b = isYuna ? randInt(10, 14) : randInt(10, 19);
+        } while (a * b < 100 || a * b > 380);
+        return { op: 'div', a, b, rem: 0, label: 'STEP 5 · 세 자리 수 ÷ 두 자리 수' };
+      }
+      return {
+        op: state.sandboxOp,
+        a: state.sandboxA,
+        b: state.sandboxB,
+        rem: state.sandboxRem || 0,
+        label: '✏️ 자유 탐구'
+      };
+    }
+
     function getCurrentProblem() {
+      if (state.currentProblem) return state.currentProblem;
       if (state.mode === 'sandbox') {
         return {
           op: state.sandboxOp,
           a: state.sandboxA,
           b: state.sandboxB,
+          rem: state.sandboxRem || 0,
           label: '자유 탐구'
         };
       }
-      const list = CURRICULUM[state.learner][state.mode];
-      return list[state.problemIdx % list.length];
+      state.currentProblem = generateDiceProblem(state.mode);
+      return state.currentProblem;
     }
 
     function getRecommendedGridSize(prob) {
-      const maxProblemNum = prob.op === 'div'
-        ? Math.max(prob.a, prob.b, prob.a * prob.b)
-        : Math.max(prob.a, prob.b);
+      const maxProblemNum = Math.max(prob.a, prob.b);
       if (maxProblemNum <= BASE_GRID_SIZE) return BASE_GRID_SIZE;
       return Math.min(MAX_ALLOWED_GRID_SIZE, Math.ceil(maxProblemNum / 10) * 10);
     }
@@ -655,29 +933,14 @@
       state.nextBlockId = 1;
       state.vSplits = [];
       state.hSplits = [];
-      state.placementCompleted = false;
-      state.groupExpressions = [];
       state.gridExpanded = recGridSize > BASE_GRID_SIZE;
       currentGridSize = recGridSize;
       state.pointer.mode = null;
       state.pointer.snap = null;
 
+      resetPlacementStepUI();
       updateGridExpandButtonUI(prob);
 
-      const ansInput = document.getElementById('userAnswerInput');
-      const ansWrap = document.getElementById('answerInputWrap');
-      if (ansInput) {
-        ansInput.value = '';
-        ansInput.disabled = true;
-      }
-      if (ansWrap) {
-        ansWrap.classList.add('opacity-60');
-        ansWrap.classList.remove('ring-2', 'ring-amber-400');
-      }
-      const btnComplete = document.getElementById('btnCompletePlacement');
-      const btnCheck = document.getElementById('btnCheckAnswer');
-      if (btnComplete) btnComplete.classList.remove('hidden');
-      if (btnCheck) btnCheck.classList.add('hidden');
       const nextBtn = document.getElementById('btnNextProblem');
       if (nextBtn) nextBtn.classList.add('hidden');
 
@@ -693,14 +956,13 @@
       } else {
         problemNav.classList.remove('hidden');
         sandboxCtrl.classList.add('hidden');
-        const list = CURRICULUM[state.learner][state.mode];
         stepBadge.textContent = prob.label;
-        document.getElementById('problemCounter').textContent = `${state.problemIdx + 1} / ${list.length}`;
       }
 
       if (prob.op === 'div') {
+        const total = prob.a * prob.b + (prob.rem || 0);
         divBadge.classList.remove('hidden');
-        divBadge.textContent = `목표 수모형: ${prob.a * prob.b}`;
+        divBadge.textContent = `🎯 목표 수모형: ${total}`;
       } else {
         divBadge.classList.add('hidden');
       }
@@ -717,7 +979,7 @@
       if (prob.op === 'mul') {
         mainEqEl.innerHTML = `${prob.a} × ${prob.b} = <span class="text-blue-600">?</span>`;
       } else {
-        const dividend = prob.a * prob.b;
+        const dividend = prob.a * prob.b + (prob.rem || 0);
         mainEqEl.innerHTML = `${dividend} ÷ ${prob.a} = <span class="text-blue-600">?</span>`;
       }
     }
@@ -728,23 +990,31 @@
       if (!canvas || !host) return;
 
       const rect = host.getBoundingClientRect();
-      const cssW = Math.max(300, Math.floor(rect.width || host.clientWidth || 560));
-      const cssH = Math.max(300, Math.floor(rect.height || host.clientHeight || 460));
+      const hostW = Math.max(300, Math.floor(rect.width || host.clientWidth || 560));
+      const hostH = Math.max(300, Math.floor(rect.height || host.clientHeight || 460));
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
+      const rulerThickness = 34;
+      const topBadgeMargin = 22;
+      const bottomBadgeMargin = 16;
+      const availGridW = hostW - rulerThickness - 24;
+      const availGridH = hostH - rulerThickness - topBadgeMargin - bottomBadgeMargin;
+      const fitGridPx = Math.max(220, Math.min(620, Math.min(availGridW, availGridH)));
+
+      const isFitOverview = state.placementCompleted && currentGridSize > BASE_GRID_SIZE;
+      const minReadableUnitPx = isFitOverview ? 4 : (currentGridSize > 20 ? 18 : 10);
+      const unitPx = Math.max(minReadableUnitPx, Math.floor(fitGridPx / currentGridSize));
+      const gridPx = unitPx * currentGridSize;
+      const totalWidth = rulerThickness + gridPx;
+
+      const cssW = Math.max(hostW, totalWidth + 24);
+      const cssH = Math.max(hostH, gridPx + rulerThickness + topBadgeMargin + bottomBadgeMargin + 8);
+
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
       canvas.width = Math.floor(cssW * dpr);
       canvas.height = Math.floor(cssH * dpr);
 
-      const rulerThickness = 28;
-      const topBadgeMargin = 22;
-      const bottomBadgeMargin = 16;
-      const availGridW = cssW - rulerThickness - 24;
-      const availGridH = cssH - rulerThickness - topBadgeMargin - bottomBadgeMargin;
-      const maxGridPx = Math.max(220, Math.min(620, Math.min(availGridW, availGridH)));
-
-      const unitPx = Math.max(6, Math.floor(maxGridPx / currentGridSize));
-      const gridPx = unitPx * currentGridSize;
-      const totalWidth = rulerThickness + gridPx;
       const gridOriginX = Math.max(rulerThickness + 6, Math.floor((cssW - totalWidth) / 2) + rulerThickness);
       const gridOriginY = Math.max(rulerThickness + 16, Math.floor((cssH - gridPx) / 2) + 8);
 
@@ -790,7 +1060,7 @@
       ctx.closePath();
     }
 
-    function drawManipulativeBlock(ctx, type, x, y, w, h, alpha = 1) {
+    function drawManipulativeBlock(ctx, type, x, y, w, h, alpha = 1, isRemainder = false) {
       const u = state.layout.unitPx;
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -816,20 +1086,20 @@
           ctx.lineTo(x + w - 1, y + i * u);
           ctx.stroke();
         }
-
-        ctx.strokeStyle = '#b83306';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#b83306';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
         drawRoundRect(ctx, x, y, w, h, 4);
         ctx.stroke();
       } else if (type === '10h') {
         const grad = ctx.createLinearGradient(x, y, x, y + h);
-        grad.addColorStop(0, '#3b9eff');
-        grad.addColorStop(1, '#1570d6');
+        grad.addColorStop(0, '#22c55e');
+        grad.addColorStop(1, '#15803d');
         ctx.fillStyle = grad;
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(12, 77, 156, 0.42)';
+        ctx.strokeStyle = 'rgba(20, 83, 45, 0.45)';
         ctx.lineWidth = 1;
         for (let i = 1; i < 10; i++) {
           ctx.beginPath();
@@ -837,20 +1107,20 @@
           ctx.lineTo(x + i * u, y + h - 1);
           ctx.stroke();
         }
-
-        ctx.strokeStyle = '#0c4d9c';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#14532d';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.stroke();
       } else if (type === '10v') {
         const grad = ctx.createLinearGradient(x, y, x + w, y);
-        grad.addColorStop(0, '#3b9eff');
-        grad.addColorStop(1, '#1570d6');
+        grad.addColorStop(0, '#22c55e');
+        grad.addColorStop(1, '#15803d');
         ctx.fillStyle = grad;
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(12, 77, 156, 0.42)';
+        ctx.strokeStyle = 'rgba(20, 83, 45, 0.45)';
         ctx.lineWidth = 1;
         for (let i = 1; i < 10; i++) {
           ctx.beginPath();
@@ -858,9 +1128,51 @@
           ctx.lineTo(x + w - 1, y + i * u);
           ctx.stroke();
         }
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#14532d';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.stroke();
+      } else if (type === '5h') {
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, '#a3e635');
+        grad.addColorStop(1, '#65a30d');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.fill();
 
-        ctx.strokeStyle = '#0c4d9c';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(63, 98, 18, 0.45)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + i * u, y + 1);
+          ctx.lineTo(x + i * u, y + h - 1);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#3f6212';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.stroke();
+      } else if (type === '5v') {
+        const grad = ctx.createLinearGradient(x, y, x + w, y);
+        grad.addColorStop(0, '#a3e635');
+        grad.addColorStop(1, '#65a30d');
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, x, y, w, h, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(63, 98, 18, 0.45)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + 1, y + i * u);
+          ctx.lineTo(x + w - 1, y + i * u);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#3f6212';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.stroke();
       } else {
@@ -871,8 +1183,9 @@
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.fill();
 
-        ctx.strokeStyle = '#9a5b06';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isRemainder ? '#ea580c' : '#9a5b06';
+        ctx.lineWidth = isRemainder ? 2.5 : 1.5;
+        if (isRemainder) ctx.setLineDash([4, 3]);
         drawRoundRect(ctx, x, y, w, h, 3);
         ctx.stroke();
       }
@@ -888,6 +1201,7 @@
 
       const { canvasW, canvasH, dpr, rulerThickness, unitPx, gridPx, gridOriginX, gridOriginY } = state.layout;
       const prob = getCurrentProblem();
+      const divRem = prob.op === 'div' ? (prob.rem || 0) : 0;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -901,7 +1215,7 @@
           bMaxR = Math.max(bMaxR, b.r + b.rows);
           bMaxC = Math.max(bMaxC, b.c + b.cols);
         });
-        const swappedFits = bMaxC <= prob.b && bMaxR <= prob.a && (bMaxC > prob.a || bMaxR > prob.b);
+        const swappedFits = prob.op !== 'div' && bMaxC <= prob.b && bMaxR <= prob.a && (bMaxC > prob.a || bMaxR > prob.b);
         if (swappedFits) {
           activeMaxC = prob.b;
           activeMaxR = prob.a;
@@ -909,13 +1223,6 @@
           activeMaxC = Math.max(bMaxC, prob.a);
           activeMaxR = Math.max(bMaxR, prob.b);
         }
-      } else if (
-        prob.a !== prob.b &&
-        ((state.vSplits.includes(prob.b) && !state.vSplits.includes(prob.a)) ||
-          (state.hSplits.includes(prob.a) && !state.hSplits.includes(prob.b)))
-      ) {
-        activeMaxC = prob.b;
-        activeMaxR = prob.a;
       }
 
       // 1. 위쪽 가로 눈금 바
@@ -971,7 +1278,7 @@
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = hasSplit ? '#fda4af' : (isMajor ? '#ffffff' : 'rgba(219, 234, 254, 0.78)');
-          ctx.fillText(String(r), leftRulerX + rulerThickness - 9, tickY);
+          ctx.fillText(String(r), leftRulerX + rulerThickness - 13, tickY);
         }
 
         ctx.strokeStyle = hasSplit ? '#fb7185' : (isMajor ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.45)');
@@ -1075,7 +1382,7 @@
             ctx.strokeRect(rx, ry, rw, rh);
 
             if (rw >= 42 && rh >= 24) {
-              const label = `${vSeg.length}×${hSeg.length}=${vSeg.length * hSeg.length}`;
+              const label = `${vSeg.length}×${hSeg.length}`;
               ctx.font = '800 10px "Noto Sans KR", sans-serif';
               const textW = ctx.measureText(label).width + 8;
               const tagX = rx + rw / 2 - textW / 2;
@@ -1158,8 +1465,20 @@
         const by = gridOriginY + block.r * unitPx;
         const bw = block.cols * unitPx;
         const bh = block.rows * unitPx;
-        drawManipulativeBlock(ctx, block.type, bx, by, bw, bh, 1);
+        const isRem = divRem > 0 && state.placementCompleted && (block.r >= prob.b || block.c >= prob.a);
+        drawManipulativeBlock(ctx, block.type, bx, by, bw, bh, 1, isRem);
       });
+
+      // 나머지가 있는 나눗셈일 때, 놓음 완료 후에만 꽉 찬 사각형(몫 영역) 빨간 점선으로 묶기
+      if (divRem > 0 && state.placementCompleted) {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        drawRoundRect(ctx, gridOriginX, gridOriginY, prob.a * unitPx, prob.b * unitPx, 4);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // 7. 드래그 중 스냅 미리보기 박스
       if (state.pointer.hasMoved && state.pointer.snap) {
@@ -1180,50 +1499,132 @@
         ctx.restore();
       }
 
-      // 8. 놓음 완료 배지
-      if (state.placementCompleted && state.groupExpressions.length > 0) {
-        state.groupExpressions.forEach(group => {
-          const rx = gridOriginX + group.minC * unitPx;
-          const ry = gridOriginY + group.minR * unitPx;
-          const rw = group.width * unitPx;
-          const rh = group.height * unitPx;
-          const totalArea = group.width * group.height;
-          const text = `${group.width} × ${group.height} = ${totalArea}`;
+      // 8. 놓음 완료 배지 (1단계: 덩어리 분할식, 2단계: 검은색 팩트트랙으로 몫 표시)
+      if (state.placementCompleted && state.showSplitExpressions && state.groupExpressions.length > 0) {
+        if (state.splitViewStep === 2 && prob.op === 'div') {
+          const widthVal = prob.a;
+          const heightVal = prob.b;
+          const totalArea = widthVal * heightVal;
 
           ctx.save();
-          ctx.strokeStyle = group.strokeColor;
-          ctx.lineWidth = 3;
-          drawRoundRect(ctx, rx + 1, ry + 1, rw - 2, rh - 2, 4);
+          const barPad = Math.max(2, unitPx * 0.14);
+          const hBarY = topRulerY + rulerThickness - 9;
+          const hBarH = 7;
+          ctx.fillStyle = '#1e293b';
+          for (let c = 0; c < widthVal; c++) {
+            ctx.fillRect(gridOriginX + c * unitPx + barPad, hBarY, Math.max(2, unitPx - barPad * 2), hBarH);
+          }
+
+          const vBarX = leftRulerX + rulerThickness - 9;
+          const vBarW = 7;
+          ctx.fillStyle = '#0f172a';
+          for (let r = 0; r < heightVal; r++) {
+            ctx.fillRect(vBarX, gridOriginY + r * unitPx + barPad, vBarW, Math.max(2, unitPx - barPad * 2));
+          }
+
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2;
+          drawRoundRect(ctx, vBarX - 2, gridOriginY, vBarW + 4, heightVal * unitPx, 4);
           ctx.stroke();
 
-          ctx.font = '900 12px "Noto Sans KR", sans-serif';
-          const textW = ctx.measureText(text).width + 14;
-          const badgeH = 22;
+          const rx = gridOriginX;
+          const rw = widthVal * unitPx;
+          const formulaText = `${totalArea} ÷ ${prob.a} = `;
+          const qText = String(heightVal);
+          const suffixText = divRem > 0 ? ` (나머지 ${divRem})` : ' → 몫';
 
-          let badgeX = rx + rw / 2 - textW / 2;
-          let badgeY = ry + rh / 2 - badgeH / 2;
+          ctx.font = '900 14px "Noto Sans KR", sans-serif';
+          const w1 = ctx.measureText(formulaText).width;
+          const w2 = Math.max(24, ctx.measureText(qText).width + 12);
+          const w3 = ctx.measureText(suffixText).width;
+          const totalW = w1 + w2 + w3 + 22;
+          const badgeH = 30;
+          const badgeX = Math.max(gridOriginX + 4, Math.min(gridOriginX + gridPx - totalW - 4, rx + rw / 2 - totalW / 2));
+          const badgeY = Math.min(canvasH - badgeH - 4, gridOriginY + heightVal * unitPx + 10);
 
-          badgeX = Math.max(gridOriginX + 2, Math.min(gridOriginX + gridPx - textW - 2, badgeX));
-          badgeY = Math.max(gridOriginY + 2, Math.min(gridOriginY + gridPx - badgeH - 2, badgeY));
-
-          ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 1;
-
-          ctx.fillStyle = group.bgFill;
-          ctx.strokeStyle = group.strokeColor;
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#dc2626';
           ctx.lineWidth = 2;
-          drawRoundRect(ctx, badgeX, badgeY, textW, badgeH, 10);
+          drawRoundRect(ctx, badgeX, badgeY, totalW, badgeH, 15);
           ctx.fill();
           ctx.shadowColor = 'transparent';
           ctx.stroke();
 
-          ctx.fillStyle = group.textColor;
-          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1e293b';
+          ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(text, badgeX + textW / 2, badgeY + badgeH / 2 + 0.5);
+          ctx.fillText(formulaText, badgeX + 11, badgeY + badgeH / 2 + 0.5);
+
+          const qX = badgeX + 11 + w1 + w2 / 2;
+          const qY = badgeY + badgeH / 2;
+          ctx.save();
+          ctx.setLineDash([3, 2]);
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(qX, qY, Math.max(12, w2 / 2), 0, Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
-        });
+
+          ctx.fillStyle = '#dc2626';
+          ctx.textAlign = 'center';
+          ctx.fillText(qText, qX, qY + 0.5);
+
+          ctx.fillStyle = '#dc2626';
+          ctx.textAlign = 'left';
+          ctx.fillText(suffixText, badgeX + 11 + w1 + w2, badgeY + badgeH / 2 + 0.5);
+          ctx.restore();
+        } else {
+          state.groupExpressions.forEach(group => {
+            const rx = gridOriginX + group.minC * unitPx;
+            const ry = gridOriginY + group.minR * unitPx;
+            const rw = group.width * unitPx;
+            const rh = group.height * unitPx;
+            const totalArea = group.width * group.height;
+            let text = `${group.width} × ${group.height} = ${totalArea}`;
+            if (prob.op === 'div' && totalArea % prob.a === 0) {
+              const quotient = totalArea / prob.a;
+              text = `${totalArea} ÷ ${prob.a} = ${quotient}`;
+            }
+
+            ctx.save();
+            ctx.strokeStyle = group.strokeColor;
+            ctx.lineWidth = 3;
+            drawRoundRect(ctx, rx + 1, ry + 1, rw - 2, rh - 2, 4);
+            ctx.stroke();
+
+            ctx.font = '900 12px "Noto Sans KR", sans-serif';
+            const textW = ctx.measureText(text).width + 14;
+            const badgeH = 22;
+
+            let badgeX = rx + rw / 2 - textW / 2;
+            let badgeY = ry + rh / 2 - badgeH / 2;
+
+            badgeX = Math.max(gridOriginX + 2, Math.min(gridOriginX + gridPx - textW - 2, badgeX));
+            badgeY = Math.max(gridOriginY + 2, Math.min(gridOriginY + gridPx - badgeH - 2, badgeY));
+
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 1;
+
+            ctx.fillStyle = group.bgFill;
+            ctx.strokeStyle = group.strokeColor;
+            ctx.lineWidth = 2;
+            drawRoundRect(ctx, badgeX, badgeY, textW, badgeH, 10);
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.stroke();
+
+            ctx.fillStyle = group.textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, badgeX + textW / 2, badgeY + badgeH / 2 + 0.5);
+            ctx.restore();
+          });
+        }
       }
 
       // 9. 드래그 중 커서 따라다니는 플로팅 수모형
@@ -1233,7 +1634,7 @@
         const gh = spec.rows * unitPx;
         const gx = state.pointer.lastX - gw / 2;
         const gy = state.pointer.lastY - gh / 2;
-        drawManipulativeBlock(ctx, state.pointer.toolType, gx, gy, gw, gh, 0.88);
+        drawManipulativeBlock(ctx, state.pointer.toolType, gx, gy, gw, gh, 0.88, false);
       }
 
       ctx.restore();
@@ -1262,6 +1663,38 @@
         const sy = gridOriginY + rowPos * unitPx;
         const hx = gridOriginX + 12;
         if (Math.hypot(cx - hx, cy - sy) <= 14) {
+          return { axis: 'h', pos: rowPos };
+        }
+      }
+      return null;
+    }
+
+    function hitTestSplitLine(cx, cy) {
+      const { gridOriginX, gridOriginY, unitPx } = state.layout;
+      const prob = getCurrentProblem();
+      let activeMaxC = prob.a;
+      let activeMaxR = prob.b;
+      if (state.placedBlocks.length > 0) {
+        let bMaxR = 0, bMaxC = 0;
+        state.placedBlocks.forEach(b => {
+          bMaxR = Math.max(bMaxR, b.r + b.rows);
+          bMaxC = Math.max(bMaxC, b.c + b.cols);
+        });
+        activeMaxC = Math.max(bMaxC, prob.a);
+        activeMaxR = Math.max(bMaxR, prob.b);
+      }
+      const boundC = state.vSplits.length > 0 ? Math.max(...state.vSplits, activeMaxC) : activeMaxC;
+      const boundR = state.hSplits.length > 0 ? Math.max(...state.hSplits, activeMaxR) : activeMaxR;
+
+      for (const colPos of state.vSplits) {
+        const sx = gridOriginX + colPos * unitPx;
+        if (Math.abs(cx - sx) <= 10 && cy >= gridOriginY && cy <= gridOriginY + boundR * unitPx) {
+          return { axis: 'v', pos: colPos };
+        }
+      }
+      for (const rowPos of state.hSplits) {
+        const sy = gridOriginY + rowPos * unitPx;
+        if (Math.abs(cy - sy) <= 10 && cx >= gridOriginX && cx <= gridOriginX + boundC * unitPx) {
           return { axis: 'h', pos: rowPos };
         }
       }
@@ -1311,6 +1744,13 @@
 
       const hitHandle = hitTestSplitHandle(pt.x, pt.y);
       if (hitHandle) {
+        if (state.placementCompleted) {
+          state.showSplitExpressions = !state.showSplitExpressions;
+          SoundFX.playSelect();
+          showToast(state.showSplitExpressions ? '분할식 배지를 보여드려요!' : '분할식 배지를 숨겼어요.');
+          renderCanvas();
+          return;
+        }
         state.pointer = {
           mode: 'splitDrag',
           axis: hitHandle.axis,
@@ -1324,6 +1764,14 @@
           snap: null
         };
         bindCanvasPointerListeners();
+        return;
+      }
+
+      if (state.placementCompleted && hitTestSplitLine(pt.x, pt.y)) {
+        state.showSplitExpressions = !state.showSplitExpressions;
+        SoundFX.playSelect();
+        showToast(state.showSplitExpressions ? '분할식 배지를 보여드려요!' : '분할식 배지를 숨겼어요.');
+        renderCanvas();
         return;
       }
 
@@ -1543,10 +1991,21 @@
       renderCanvas();
     }
 
+    function getPlacedTotalValue() {
+      return state.placedBlocks.reduce((sum, b) => sum + b.value, 0);
+    }
+
     function canPlaceAt(toolType, r, c) {
       const spec = BLOCK_SPECS[toolType];
       if (r < 0 || c < 0 || r + spec.rows > currentGridSize || c + spec.cols > currentGridSize) {
         return false;
+      }
+      const prob = getCurrentProblem();
+      if (prob.op === 'div') {
+        const targetTotal = prob.a * prob.b + (prob.rem || 0);
+        if (getPlacedTotalValue() + spec.value > targetTotal) {
+          return false;
+        }
       }
       for (const b of state.placedBlocks) {
         const overlapR = r < b.r + b.rows && r + spec.rows > b.r;
@@ -1557,6 +2016,16 @@
     }
 
     function placeBlockAt(type, r, c) {
+      const prob = getCurrentProblem();
+      if (prob.op === 'div') {
+        const targetTotal = prob.a * prob.b + (prob.rem || 0);
+        const currentTotal = getPlacedTotalValue();
+        if (currentTotal + BLOCK_SPECS[type].value > targetTotal) {
+          SoundFX.playBump();
+          showToast(`목표 수모형(${targetTotal}개)을 넘길 수 없어요! (현재 ${currentTotal}개)`);
+          return false;
+        }
+      }
       if (!canPlaceAt(type, r, c)) return false;
       const spec = BLOCK_SPECS[type];
       state.placedBlocks.push({
@@ -1575,29 +2044,87 @@
     }
 
     function resetPlacementStepUI() {
+      const prob = getCurrentProblem();
+      const probRem = prob.op === 'div' ? (prob.rem || 0) : 0;
+
       state.placementCompleted = false;
+      state.showSplitExpressions = false;
+      state.splitViewStep = 0;
       state.groupExpressions = [];
+
       const btnComplete = document.getElementById('btnCompletePlacement');
       const btnCheck = document.getElementById('btnCheckAnswer');
       const ansInput = document.getElementById('userAnswerInput');
+      const remInput = document.getElementById('userRemainderInput');
+      const remWrap = document.getElementById('remainderInputWrap');
       const ansWrap = document.getElementById('answerInputWrap');
+
       if (btnComplete) btnComplete.classList.remove('hidden');
       if (btnCheck) btnCheck.classList.add('hidden');
-      if (ansInput) ansInput.disabled = true;
+      if (ansInput) {
+        ansInput.value = '';
+        ansInput.disabled = true;
+      }
+      if (remInput) {
+        remInput.value = '';
+        remInput.disabled = true;
+      }
+      if (remWrap) {
+        if (prob.op === 'div' && probRem > 0) remWrap.classList.remove('hidden');
+        else remWrap.classList.add('hidden');
+      }
       if (ansWrap) {
         ansWrap.classList.add('opacity-60');
         ansWrap.classList.remove('ring-2', 'ring-amber-400');
       }
+      updateSplitToggleButton();
     }
 
-    function clearSplits() {
-      state.vSplits = [];
-      state.hSplits = [];
-      resetPlacementStepUI();
-      SoundFX.playRemove();
-      document.getElementById('btnNextProblem').classList.add('hidden');
+    function updateSplitToggleButton() {
+      const btn = document.getElementById('btnSplitToggle');
+      if (!btn) return;
+      const prob = getCurrentProblem();
+      if (state.splitViewStep === 1 && prob.op === 'div') {
+        btn.innerHTML = '<span>📏 정답(세로) 보기</span>';
+        btn.className = 'py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 font-extrabold text-xs flex items-center justify-center gap-1 border border-emerald-300 transition-all';
+      } else if (state.showSplitExpressions) {
+        btn.innerHTML = '<span>🧹 분할선 지우기</span>';
+        btn.className = 'py-2 px-2 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-800 font-extrabold text-xs flex items-center justify-center gap-1 border border-rose-300 transition-all';
+      } else {
+        btn.innerHTML = '<span>✂️ 분할선 보기</span>';
+        btn.className = 'py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-extrabold text-xs flex items-center justify-center gap-1 border border-rose-200 transition-all';
+      }
+    }
+
+    function toggleSplitsAndBadges() {
+      const prob = getCurrentProblem();
+      if (state.splitViewStep === 0) {
+        if (state.placedBlocks.length === 0) {
+          SoundFX.playBump();
+          showToast('먼저 수모형을 캔버스에 놓아주세요!');
+          return;
+        }
+        state.groupExpressions = computeColorGroupExpressions();
+        state.placementCompleted = true;
+        state.showSplitExpressions = true;
+        state.splitViewStep = 1;
+        SoundFX.playSelect();
+        showToast('1단계: 덩어리별 분할식을 보여드려요!');
+      } else if (state.splitViewStep === 1 && prob.op === 'div') {
+        state.splitViewStep = 2;
+        SoundFX.playSnap();
+        showToast('2단계: 가로가 나누는 수이므로, 반대쪽 세로 길이가 정답이에요!');
+      } else {
+        state.vSplits = [];
+        state.hSplits = [];
+        state.showSplitExpressions = false;
+        state.splitViewStep = 0;
+        state.groupExpressions = [];
+        SoundFX.playRemove();
+        showToast('분할선과 분할식 배지를 지웠어요.');
+      }
+      updateSplitToggleButton();
       renderAll();
-      showToast('모든 빨간 분할선을 지웠어요.');
     }
 
     function resetBoard() {
@@ -1623,10 +2150,13 @@
     function computeColorGroupExpressions() {
       const occupied = new Set();
       let minR = currentGridSize, maxR = 0, minC = currentGridSize, maxC = 0;
+      const prob = getCurrentProblem();
+      const divRem = prob.op === 'div' ? (prob.rem || 0) : 0;
 
       state.placedBlocks.forEach(b => {
         for (let r = b.r; r < b.r + b.rows; r++) {
           for (let c = b.c; c < b.c + b.cols; c++) {
+            if (prob.op === 'div' && divRem > 0 && (r >= prob.b || c >= prob.a)) continue;
             occupied.add(`${r},${c}`);
             minR = Math.min(minR, r);
             maxR = Math.max(maxR, r + 1);
@@ -1639,19 +2169,26 @@
       if (occupied.size === 0) return [];
 
       const cCuts = new Set([minC, maxC]);
-      state.vSplits.forEach(v => {
-        if (v > minC && v < maxC) cCuts.add(v);
-      });
-      for (let g = Math.ceil((minC + 1) / 10) * 10; g < maxC; g += 10) {
-        cCuts.add(g);
-      }
-
       const rCuts = new Set([minR, maxR]);
-      state.hSplits.forEach(h => {
-        if (h > minR && h < maxR) rCuts.add(h);
-      });
-      for (let g = Math.ceil((minR + 1) / 10) * 10; g < maxR; g += 10) {
-        rCuts.add(g);
+
+      if (prob.op === 'div') {
+        const isDivWidthFixed = (maxC - minC) === prob.a;
+        const isDivHeightFixed = (maxR - minR) === prob.a;
+        if (!isDivWidthFixed) {
+          const tensC = Math.floor((maxC - minC) / 10) * 10;
+          if (tensC > 0 && tensC < (maxC - minC)) cCuts.add(minC + tensC);
+        }
+        if (!isDivHeightFixed) {
+          const tensR = Math.floor((maxR - minR) / 10) * 10;
+          if (tensR > 0 && tensR < (maxR - minR)) rCuts.add(minR + tensR);
+        }
+      } else {
+        const width = maxC - minC;
+        const height = maxR - minR;
+        const tensW = Math.floor(width / 10) * 10;
+        const tensH = Math.floor(height / 10) * 10;
+        if (tensW > 0 && tensW < width) cCuts.add(minC + tensW);
+        if (tensH > 0 && tensH < height) rCuts.add(minR + tensH);
       }
 
       const sortedC = [...cCuts].sort((a, b) => a - b);
@@ -1674,10 +2211,7 @@
           let hasCell = false;
           for (let r = r1; r < r2 && !hasCell; r++) {
             for (let c = c1; c < c2; c++) {
-              if (occupied.has(`${r},${c}`)) {
-                hasCell = true;
-                break;
-              }
+              if (occupied.has(`${r},${c}`)) { hasCell = true; break; }
             }
           }
           if (!hasCell) continue;
@@ -1685,26 +2219,22 @@
           const style = palette[idx % palette.length];
           idx += 1;
           groups.push({
-            minR: r1,
-            maxR: r2,
-            minC: c1,
-            maxC: c2,
-            width: c2 - c1,
-            height: r2 - r1,
-            ...style
+            minR: r1, maxR: r2, minC: c1, maxC: c2,
+            width: c2 - c1, height: r2 - r1, ...style
           });
         }
       }
-
       return groups;
     }
 
     function validateBoardPlacement() {
       const prob = getCurrentProblem();
-      const expectedTotal = prob.a * prob.b;
+      const expectedRem = prob.op === 'div' ? (prob.rem || 0) : 0;
+      const expectedRect = prob.a * prob.b;
+      const expectedTotal = expectedRect + expectedRem;
 
       const orientations = [{ targetC: prob.a, targetR: prob.b }];
-      if (prob.a !== prob.b) {
+      if (prob.op !== 'div' && prob.a !== prob.b) {
         orientations.push({ targetC: prob.b, targetR: prob.a });
       }
 
@@ -1725,10 +2255,7 @@
             hSegs.filter(s => s.end <= targetR).reduce((acc, s) => acc + s.length, 0) === targetR);
 
         if (!vMatches || !hMatches) {
-          lastFailMsg =
-            prob.a === prob.b
-              ? `먼저 가로 ${prob.a}칸, 세로 ${prob.b}칸 크기가 되도록 눈금 분할선을 그어보세요!`
-              : `먼저 (가로 ${prob.a}×세로 ${prob.b}) 또는 (가로 ${prob.b}×세로 ${prob.a}) 크기가 되도록 눈금 분할선을 그어보세요!`;
+          lastFailMsg = `먼저 가로 ${targetC}칸, 세로 ${targetR}칸 크기가 되도록 눈금 분할선을 그어보세요!`;
           continue;
         }
 
@@ -1738,11 +2265,8 @@
         for (const b of state.placedBlocks) {
           for (let r = b.r; r < b.r + b.rows; r++) {
             for (let c = b.c; c < b.c + b.cols; c++) {
-              if (r < targetR && c < targetC) {
-                cellCovered[r][c] = true;
-              } else {
-                outOfTargetCells += 1;
-              }
+              if (r < targetR && c < targetC) cellCovered[r][c] = true;
+              else outOfTargetCells += 1;
             }
           }
         }
@@ -1754,17 +2278,22 @@
           }
         }
 
-        if (coveredCount < expectedTotal) {
-          lastFailMsg = `가로 ${targetC} × 세로 ${targetR} 영역 중 ${coveredCount}/${expectedTotal}칸만 채워졌어요. 수모형을 더 채워주세요!`;
+        if (coveredCount < expectedRect) {
+          lastFailMsg = `가로 ${targetC} × 세로 ${targetR} 영역 중 ${coveredCount}/${expectedRect}칸만 채워졌어요. 수모형을 더 채워주세요!`;
           continue;
         }
 
-        if (outOfTargetCells > 0) {
+        if (prob.op === 'div' && expectedRem > 0) {
+          if (outOfTargetCells !== expectedRem) {
+            lastFailMsg = `꽉 찬 사각형(${expectedRect}칸) 외에 나머지 수모형 ${expectedRem}개를 밖에 따로 놓아주세요! (현재 밖에 ${outOfTargetCells}개)`;
+            continue;
+          }
+        } else if (outOfTargetCells > 0) {
           lastFailMsg = `정해진 가로 ${targetC} × 세로 ${targetR} 영역 밖에도 수모형이 놓여 있어요. 정리해 볼까요?`;
           continue;
         }
 
-        return { ok: true, targetC, targetR, expectedTotal };
+        return { ok: true, targetC, targetR, expectedTotal, expectedRem };
       }
 
       return { ok: false, msg: lastFailMsg };
@@ -1786,11 +2315,13 @@
 
       const groups = computeColorGroupExpressions();
       state.placementCompleted = true;
+      state.showSplitExpressions = false;
       state.groupExpressions = groups;
 
       const btnComplete = document.getElementById('btnCompletePlacement');
       const btnCheck = document.getElementById('btnCheckAnswer');
       const ansInput = document.getElementById('userAnswerInput');
+      const remInput = document.getElementById('userRemainderInput');
       const ansWrap = document.getElementById('answerInputWrap');
       if (btnComplete) btnComplete.classList.add('hidden');
       if (btnCheck) btnCheck.classList.remove('hidden');
@@ -1798,16 +2329,25 @@
         ansInput.disabled = false;
         ansInput.focus();
       }
+      if (remInput) {
+        remInput.disabled = false;
+      }
       if (ansWrap) {
         ansWrap.classList.remove('opacity-60');
         ansWrap.classList.add('ring-2', 'ring-amber-400');
       }
 
       SoundFX.playSnap();
+      updateSplitToggleButton();
+      resizeCanvasToHost();
+      const host = document.getElementById('canvasHost');
+      if (host) {
+        host.scrollLeft = 0;
+        host.scrollTop = 0;
+      }
       renderAll();
 
-      const summaryLabels = groups.map(g => `${g.width} × ${g.height} = ${g.width * g.height}`).join(', ');
-      showToast(`딱 맞게 놓았어요! (${summaryLabels}) 이제 정답을 적어주세요!`);
+      showToast('딱 맞게 놓았어요! 이제 정답(과 나머지)을 적고 [정답 확인하기]를 눌러보세요!');
     }
 
     function renderSummaryPanel() {
@@ -1825,7 +2365,6 @@
       document.getElementById('val10Display').textContent = `= ${c10 * 10}`;
       document.getElementById('count1Display').textContent = `${c1}개`;
       document.getElementById('val1Display').textContent = `= ${c1}`;
-
       document.getElementById('totalUnitsBadge').textContent = `합계: ${totalVal}`;
     }
 
@@ -1838,8 +2377,8 @@
         return;
       }
 
-      const { targetC, targetR, expectedTotal } = check;
-      const expectedAnswer = prob.op === 'mul' ? expectedTotal : targetR;
+      const { targetC, targetR, expectedTotal, expectedRem } = check;
+      const expectedAnswer = prob.op === 'mul' ? expectedTotal : prob.b;
 
       const rawInput = document.getElementById('userAnswerInput').value.trim();
       if (rawInput === '') {
@@ -1852,8 +2391,23 @@
       const numericAns = Number(rawInput);
       if (numericAns !== expectedAnswer) {
         SoundFX.playBump();
-        showToast(`수모형은 잘 놓았지만 정답이 조금 달라요. 전체 칸 수(${expectedTotal})를 다시 세어보세요!`);
+        if (prob.op === 'div') {
+          showToast(`수모형은 잘 놓았지만 몫이 조금 달라요. ${prob.a}줄로 나눈 몫을 다시 세어보세요!`);
+        } else {
+          showToast(`수모형은 잘 놓았지만 정답이 조금 달라요. 전체 칸 수(${expectedTotal})를 다시 세어보세요!`);
+        }
         return;
+      }
+
+      if (prob.op === 'div' && expectedRem > 0) {
+        const rawRem = (document.getElementById('userRemainderInput').value || '').trim();
+        const numericRem = rawRem === '' ? NaN : Number(rawRem);
+        if (numericRem !== expectedRem) {
+          SoundFX.playBump();
+          showToast(`몫(${expectedAnswer})은 맞았어요! 밖에 남은 수모형 개수(나머지)도 다시 세어보세요.`);
+          document.getElementById('userRemainderInput').focus();
+          return;
+        }
       }
 
       SoundFX.playSuccess();
@@ -1862,7 +2416,15 @@
       void wrapper.offsetWidth;
       wrapper.classList.add('animate-celebrate');
 
-      showToast(`정답이에요! ${targetC} × ${targetR} = ${expectedTotal} 완벽하게 이해했어요! 🎉`);
+      if (prob.op === 'div') {
+        if (expectedRem > 0) {
+          showToast(`정답이에요! ${expectedTotal} ÷ ${prob.a} = ${prob.b} ··· ${expectedRem} 완벽해요! 🎉`);
+        } else {
+          showToast(`정답이에요! ${expectedTotal} ÷ ${prob.a} = ${prob.b} 완벽하게 이해했어요! 🎉`);
+        }
+      } else {
+        showToast(`정답이에요! ${targetC} × ${targetR} = ${expectedTotal} 완벽하게 이해했어요! 🎉`);
+      }
       if (state.mode !== 'sandbox') {
         document.getElementById('btnNextProblem').classList.remove('hidden');
       }
@@ -1882,25 +2444,6 @@
         renderAll();
         showToast(`힌트: ${currentGridSize}×${currentGridSize} 격자로 확장했어요!`);
         return;
-      }
-
-      if (state.placedBlocks.length > 0) {
-        let bMaxR = 0, bMaxC = 0;
-        state.placedBlocks.forEach(b => {
-          bMaxR = Math.max(bMaxR, b.r + b.rows);
-          bMaxC = Math.max(bMaxC, b.c + b.cols);
-        });
-        if (bMaxC <= prob.b && bMaxR <= prob.a && (bMaxC > prob.a || bMaxR > prob.b)) {
-          targetC = prob.b;
-          targetR = prob.a;
-        }
-      } else if (
-        prob.a !== prob.b &&
-        ((state.vSplits.includes(prob.b) && !state.vSplits.includes(prob.a)) ||
-          (state.hSplits.includes(prob.a) && !state.hSplits.includes(prob.b)))
-      ) {
-        targetC = prob.b;
-        targetR = prob.a;
       }
 
       if (targetC > 10 && !state.vSplits.includes(10)) {
@@ -1932,6 +2475,8 @@
         { type: '100', rows: 10, cols: 10 },
         { type: '10h', rows: 1,  cols: 10 },
         { type: '10v', rows: 10, cols: 1 },
+        { type: '5h',  rows: 1,  cols: 5 },
+        { type: '5v',  rows: 5,  cols: 1 },
         { type: '1',   rows: 1,  cols: 1 }
       ];
 
@@ -1957,9 +2502,7 @@
         }
       }
 
-      document.getElementById('userAnswerInput').value = String(prob.op === 'mul' ? targetC * targetR : prob.b);
-      SoundFX.playSnap();
-      showToast('수모형과 정답 칸이 모두 채워졌어요! [정답 확인하기]를 눌러보세요.');
+      showToast('수모형과 정답 칸을 확인해 보세요!');
     }
 
     function selectTool(toolType) {
@@ -1979,35 +2522,22 @@
     function setMode(newMode) {
       state.mode = newMode;
       state.problemIdx = 0;
+      state.currentProblem = newMode === 'sandbox' ? null : generateDiceProblem(newMode);
       document.querySelectorAll('.step-tab').forEach(btn => {
-        btn.className = 'step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        btn.className = 'step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap';
       });
       const activeMap = {
         step1: 'tabStep1',
         step2: 'tabStep2',
         step3: 'tabStep3',
+        step4: 'tabStep4',
+        step5: 'tabStep5',
         sandbox: 'tabSandbox'
       };
       const activeBtn = document.getElementById(activeMap[newMode]);
       if (activeBtn) {
-        activeBtn.className = 'step-tab px-2.5 lg:px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap';
+        activeBtn.className = 'step-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-blue-700 shadow-2xs whitespace-nowrap';
       }
-      SoundFX.playSelect();
-      loadProblem();
-    }
-
-    function prevProblem() {
-      if (state.mode === 'sandbox') return;
-      const list = CURRICULUM[state.learner][state.mode];
-      state.problemIdx = (state.problemIdx - 1 + list.length) % list.length;
-      SoundFX.playSelect();
-      loadProblem();
-    }
-
-    function nextProblem() {
-      if (state.mode === 'sandbox') return;
-      const list = CURRICULUM[state.learner][state.mode];
-      state.problemIdx = (state.problemIdx + 1) % list.length;
       SoundFX.playSelect();
       loadProblem();
     }
@@ -2015,6 +2545,7 @@
     function switchLearner(name) {
       state.learner = name;
       state.problemIdx = 0;
+      state.currentProblem = state.mode === 'sandbox' ? null : generateDiceProblem(state.mode);
       const btnYohan = document.getElementById('btnUserYohan');
       const btnYuna = document.getElementById('btnUserYuna');
       if (name === 'yohan') {
@@ -2040,25 +2571,51 @@
         btnMul.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-2xs';
         btnDiv.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200';
         sym.textContent = '×';
-        lblA.textContent = '가로 (1~50)';
-        lblB.textContent = '세로 (1~50)';
+        lblA.textContent = '가로 (1~99)';
+        lblB.textContent = '세로 (1~99)';
       } else {
         btnDiv.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-2xs';
         btnMul.className = 'flex-1 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200';
         sym.textContent = '÷';
-        lblA.textContent = '나누는 수(가로)';
-        lblB.textContent = '몫(세로)';
+        lblA.textContent = '나누어지는 수';
+        lblB.textContent = '나누는 수(가로)';
+        document.getElementById('sbInputA').value = state.sandboxA * state.sandboxB + (state.sandboxRem || 0);
+        document.getElementById('sbInputB').value = state.sandboxA;
       }
       SoundFX.playSelect();
     }
 
     function applySandboxNumbers() {
-      const aVal = Math.max(1, Math.min(50, parseInt(document.getElementById('sbInputA').value, 10) || 1));
-      const bVal = Math.max(1, Math.min(50, parseInt(document.getElementById('sbInputB').value, 10) || 1));
-      document.getElementById('sbInputA').value = aVal;
-      document.getElementById('sbInputB').value = bVal;
-      state.sandboxA = aVal;
-      state.sandboxB = bVal;
+      const rawA = parseInt(document.getElementById('sbInputA').value, 10) || 1;
+      const rawB = parseInt(document.getElementById('sbInputB').value, 10) || 1;
+
+      if (state.sandboxOp === 'mul') {
+        const aVal = Math.max(1, Math.min(99, rawA));
+        const bVal = Math.max(1, Math.min(99, rawB));
+        document.getElementById('sbInputA').value = aVal;
+        document.getElementById('sbInputB').value = bVal;
+        state.sandboxA = aVal;
+        state.sandboxB = bVal;
+        state.sandboxRem = 0;
+        state.currentProblem = { op: 'mul', a: aVal, b: bVal, rem: 0, label: '✏️ 자유 탐구' };
+      } else {
+        const divisor = Math.max(1, Math.min(99, rawB));
+        const dividend = Math.max(divisor, rawA);
+        const quotient = Math.floor(dividend / divisor);
+        const rem = dividend % divisor;
+        if (quotient > 99) {
+          SoundFX.playBump();
+          showToast(`몫(${quotient})이 99를 넘어요! 더 큰 수로 나누어 보세요.`);
+          return;
+        }
+        document.getElementById('sbInputA').value = dividend;
+        document.getElementById('sbInputB').value = divisor;
+        state.sandboxA = divisor;
+        state.sandboxB = quotient;
+        state.sandboxRem = rem;
+        state.currentProblem = { op: 'div', a: divisor, b: quotient, rem, label: '✏️ 자유 탐구' };
+      }
+
       SoundFX.playSnap();
       loadProblem();
       showToast('자유 탐구 문제 숫자를 적용했어요!');
@@ -2082,32 +2639,6 @@
       const icon = document.getElementById('soundIcon');
       if (icon) icon.textContent = state.soundEnabled ? '🔊' : '🔇';
       if (state.soundEnabled) SoundFX.playSelect();
-    }
-
-    function downloadStandaloneHtml() {
-      try {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'rectangle-model-math-canvas.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        SoundFX.playSuccess();
-        showToast('HTML 파일이 다운로드되었어요!');
-      } catch (err) {
-        SoundFX.playBump();
-        showToast('파일 저장 중 오류가 발생했어요.');
-      }
-    }
-
-    function openGuideModal() {
-      const modal = document.getElementById('guideModal');
-      if (modal) modal.classList.remove('hidden');
-      SoundFX.playSelect();
     }
 
     function closeGuideModal() {
@@ -2139,7 +2670,6 @@
       }
     }
 
-    // 아이패드 홈 화면 바로가기용 PNG 아이콘 자동 생성 및 연동
     function applyAppleTouchIcon() {
       try {
         const size = 512;
@@ -2164,11 +2694,11 @@
         ctx.fill();
 
         drawRoundRect(ctx, 308, 98, 106, 196, 18);
-        ctx.fillStyle = '#3b82f6';
+        ctx.fillStyle = '#22c55e';
         ctx.fill();
 
         drawRoundRect(ctx, 98, 308, 196, 106, 18);
-        ctx.fillStyle = '#2563eb';
+        ctx.fillStyle = '#16a34a';
         ctx.fill();
 
         drawRoundRect(ctx, 308, 308, 106, 106, 18);
